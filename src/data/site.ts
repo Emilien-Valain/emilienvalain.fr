@@ -85,8 +85,9 @@ export const faq = [
   { q: 'Vous travaillez seulement en Vendée ?', r: 'Je suis aux Herbiers, mais tout peut se faire par téléphone ou en visio, où que vous soyez.' },
 ];
 
-// À compléter avec l'hébergeur réel du VPS (obligation légale : nom, adresse, téléphone).
+// Hébergeur du VPS (obligation légale LCEN : nom, adresse, téléphone).
 export const hebergeur = {
-  nom: 'Hébergeur à compléter',
-  adresse: 'Adresse de l’hébergeur à compléter',
+  nom: 'OVH SAS',
+  adresse: '2 rue Kellermann, 59100 Roubaix, France',
+  telephone: '1007',
 };
