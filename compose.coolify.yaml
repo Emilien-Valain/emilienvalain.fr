@@ -1,0 +1,41 @@
+# Production sur Coolify (VPS OVH). Variables à définir dans Coolify :
+# POSTGRES_PASSWORD, PUBLIC_POSTHOG_KEY, et plus tard SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS.
+# Domaine : à poser sur le service `site`, port 4321 (Traefik géré par Coolify).
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: emilienvalain
+      POSTGRES_USER: emilienvalain
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U emilienvalain"]
+      interval: 5s
+      retries: 10
+
+  site:
+    build:
+      context: .
+      args:
+        PUBLIC_POSTHOG_KEY: ${PUBLIC_POSTHOG_KEY:-}
+        PUBLIC_POSTHOG_HOST: ${PUBLIC_POSTHOG_HOST:-https://eu.i.posthog.com}
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://emilienvalain:${POSTGRES_PASSWORD}@db:5432/emilienvalain
+      SITE_URL: ${SITE_URL:-https://emilienvalain.fr}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      HOST: 0.0.0.0
+      PORT: 4321
+    expose:
+      - "4321"
+
+volumes:
+  pgdata:
