@@ -34,7 +34,7 @@ body { margin: 0; font-family: var(--f); font-size: 1.125rem; line-height: 1.55;
 ::selection { background: var(--bati); color: var(--encre); }
 :focus-visible { outline: 3px solid var(--eau); outline-offset: 3px; }
 a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1.5px; }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html { scrollbar-color: var(--ligne-forte) var(--papier); }
 

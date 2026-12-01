@@ -19,9 +19,8 @@ const HALO = '#e6e9dc'; // défonce claire sous le lettrage posé au sol
 
 // Noms posés au sol : la rivière en italique bleu (convention IGN), les villes en capitales espacées.
 const LIEUX: { nom: string; x: number; y: number; taille: number; angle: number; ville?: boolean }[] = [
-  { nom: 'la Sèvre Nantaise', x: 600, y: 820, taille: 15, angle: -0.04 },
-  { nom: 'LES HERBIERS', x: 560, y: 990, taille: 22, angle: -0.03, ville: true },
-  { nom: 'MORTAGNE-SUR-SÈVRE', x: 1110, y: 455, taille: 14, angle: 0.02, ville: true },
+  { nom: 'la Sèvre Nantaise', x: 800, y: 845, taille: 15, angle: -0.5 },
+  { nom: 'LES HERBIERS', x: 150, y: 250, taille: 22, angle: -0.03, ville: true },
 ];
 
 /** Rasterise une zone de la carte SVG (+ le nom de la rivière). */
@@ -190,7 +189,7 @@ function Camera({ calme, cellule }: { calme: boolean; cellule: () => DOMRect | n
     const k = calme ? 1 : Math.min(1, (performance.now() - t0.current) / 1600);
     const e = 1 - Math.pow(1 - k, 4);
     const px = calme ? 0 : pointer.x * 0.45, py = calme ? 0 : pointer.y * 0.25;
-    camera.position.set(px, 12 - e * 4.2 + py, 0.5 + e * 7.2);
+    camera.position.set(px, 14 - e * 4 + py, 0.5 + e * 9.3);
     camera.lookAt(0.2, 0.1, 1.2);
   });
   return null;
@@ -222,10 +221,10 @@ export default function ParcellesScene() {
     <div ref={cadre} style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
     <Canvas shadows dpr={survol ? [1, 2] : [1, 1.5]} camera={{ fov: 32, position: [0, 6, 6] }} gl={{ alpha: true, antialias: true }}
       frameloop={calme ? 'demand' : !visible ? 'never' : survol || !posee ? 'always' : 'demand'}>
-      <fog attach="fog" args={[PRE, 13, 26]} />
+      <fog attach="fog" args={[PRE, 17, 32]} />
       <ambientLight intensity={1.6} />
       <directionalLight position={[-4, 8, 5]} intensity={2.2} castShadow shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={6} shadow-camera-bottom={-6} />
+        shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={9} shadow-camera-bottom={-9} />
       <Sol />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]} receiveShadow>
         <planeGeometry args={[30, 30]} />

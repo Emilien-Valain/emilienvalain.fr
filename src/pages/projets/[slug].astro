@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import EnteteSimple from '../../components/EnteteSimple.astro';
 import Pied from '../../components/Pied.astro';
+import DemosDirectLoc from '../../components/DemosDirectLoc.astro';
 import { projets } from '../../data/site';
 
 export const prerender = true;
@@ -38,6 +39,8 @@ const { p, suivant } = Astro.props;
           <p>{p.technique}</p>
         </aside>
       </div>
+
+      {p.slug === 'directloc' && <DemosDirectLoc />}
 
       <div class="suite">
         <p>Un projet qui ressemble au vôtre&nbsp;?</p>

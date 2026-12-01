@@ -1,6 +1,4 @@
 ---
-import Calculateur from './Calculateur.tsx';
-import DemoResa from './DemoResa.tsx';
 import Pied from './Pied.astro';
 import { offres, aussi, projets, lab, etapes, faq, contact } from '../data/site';
 import type { Creneau } from '../lib/creneaux';
@@ -66,25 +64,6 @@ const fleche = '<path d="M5 12h14M13 6l6 6-6 6"/>';
         ))}
       </ul>
     </div>
-  </div>
-</section>
-
-<section id="calcul" class="champ champ-sauge" aria-labelledby="calcul-titre">
-  <div class="cadre">
-    <h2 id="calcul-titre" class="titre-section">Combien vous coûtent Booking et Airbnb&nbsp;?</h2>
-    <p class="intro">Réglez les curseurs avec vos chiffres. Chaque parcelle est une réservation de l’année.</p>
-    <Calculateur client:visible />
-  </div>
-</section>
-
-<section id="demo" class="champ" aria-labelledby="demo-titre">
-  <div class="cadre demo-cadre">
-    <div class="demo-texte">
-      <h2 id="demo-titre" class="titre-section">Essayez, c’est le genre d’outil que je construis</h2>
-      <p class="intro">Un calendrier de réservation pour un gîte, comme vos clients le verraient. Choisissez une arrivée et un départ&nbsp;: les dates grisées sont déjà prises.</p>
-      <p class="mention">Démonstration&nbsp;: gîte et prix fictifs, rien n’est enregistré.</p>
-    </div>
-    <DemoResa client:visible />
   </div>
 </section>
 
@@ -255,54 +234,7 @@ const fleche = '<path d="M5 12h14M13 6l6 6-6 6"/>';
   .aussi-liste h4 { margin: 1rem 0 0; font-size: 1.125rem; font-weight: 700; }
   .aussi-liste p { margin: .5rem 0 0; font-size: .95rem; color: var(--encre-2); }
 
-  /* Calculateur */
-  #calcul :global(.calc) { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 4.5rem); margin-top: 3rem; }
-  #calcul :global(.calc-champs label) { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-weight: 600; margin-top: 1.4rem; }
-  #calcul :global(.calc-champs label:first-child) { margin-top: 0; }
-  #calcul :global(.calc-champs output) { font-weight: 720; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
-  #calcul :global(input[type='range']) { width: 100%; margin: .6rem 0 0; accent-color: var(--encre); height: 2rem; cursor: pointer; }
-  #calcul :global(.calc-note) { font-size: .95rem; margin: 1.2rem 0 0; max-width: 52ch; color: var(--encre-2); }
-  #calcul :global(.calc-perte) { margin: 0; display: flex; flex-direction: column; }
-  #calcul :global(.calc-perte strong) { font-size: clamp(3rem, 2rem + 3.4vw, 4.75rem); font-weight: 720; line-height: 1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; margin: .3rem 0; font-variation-settings: 'wdth' 90; }
-  #calcul :global(.calc-champ) { display: grid; grid-template-columns: repeat(auto-fill, minmax(1.9rem, 1fr)); gap: 4px; margin-top: 1.6rem; padding: 10px; background: var(--haie); }
-  #calcul :global(.p) { display: block; aspect-ratio: 1.3; transition: background .4s cubic-bezier(.16, 1, .3, 1); }
-  #calcul :global(.p-outil) { background: var(--route); }
-  #calcul :global(.p-poche) { background: var(--pre); }
-  #calcul :global(.calc-legende) { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .4rem; }
-  #calcul :global(.calc-legende li) { display: flex; align-items: center; gap: .6rem; }
-  #calcul :global(.calc-legende .p) { width: 1.6rem; flex: none; box-shadow: inset 0 0 0 1px rgb(26 31 22 / .35); }
-  #calcul :global(.calc-bilan) { font-size: 1.2rem; margin: 1.4rem 0 0; }
-  #calcul :global(.calc-bilan strong) { font-weight: 750; }
 
-  /* Démo de réservation */
-  .demo-cadre { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
-  .mention { margin-top: 1.2rem; font-size: .95rem; font-style: italic; color: var(--haie); }
-  #demo :global(.demo) { display: grid; grid-template-columns: 1.15fr 1fr; background: var(--blanc); border: 1px solid #cdd0c4; box-shadow: var(--ombre); }
-  #demo :global(.demo-cal) { padding: 1.3rem; border-right: 1px solid var(--ligne); }
-  #demo :global(.demo-entete) { display: flex; justify-content: space-between; align-items: center; text-transform: capitalize; font-size: 1.1rem; font-weight: 650; }
-  #demo :global(.demo-entete button) { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 1px solid var(--ligne-forte); background: var(--blanc); color: var(--encre); cursor: pointer; }
-  #demo :global(.demo-entete button:hover:not(:disabled)) { background: var(--pre-clair); }
-  #demo :global(.demo-entete button:disabled) { opacity: .35; cursor: default; }
-  #demo :global(.demo-grille) { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-top: 1rem; }
-  #demo :global(.demo-jour-nom) { text-align: center; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--encre-2); padding-bottom: .3rem; }
-  #demo :global(.jour) { aspect-ratio: 1; border: 0; background: var(--pre-clair); font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; color: var(--encre); min-height: 2.6rem; }
-  #demo :global(.jour:hover:not(:disabled)) { background: var(--pre); }
-  #demo :global(.jour.pris) { background: repeating-linear-gradient(135deg, #e4e4dc 0 4px, #d6d7ce 4px 6px); color: #5d6157; text-decoration: line-through; cursor: not-allowed; }
-  #demo :global(.jour.dans) { background: var(--bati); }
-  #demo :global(.jour.bord) { background: var(--route); font-weight: 750; }
-  #demo :global(.demo-aide) { margin: .9rem 0 0; font-size: .95rem; color: var(--encre-2); }
-  #demo :global(.demo-recap) { padding: 1.3rem; display: flex; flex-direction: column; }
-  #demo :global(.demo-nom) { margin: 0; font-weight: 700; font-size: 1.1rem; }
-  #demo :global(.demo-nom small) { font-weight: 450; font-size: .95rem; color: var(--encre-2); }
-  #demo :global(dl) { margin: 1rem 0 0; }
-  #demo :global(dl div) { display: flex; justify-content: space-between; padding: .5rem 0; border-bottom: 1px solid var(--ligne); font-variant-numeric: tabular-nums; }
-  #demo :global(dl .total) { font-weight: 750; font-size: 1.15rem; border-bottom: 1px solid var(--encre); }
-  #demo :global(dd) { margin: 0; }
-  #demo :global(.demo-erreur) { color: #a32a12; font-weight: 600; font-size: .95rem; margin: .8rem 0 0; }
-  #demo :global(.demo-payer) { margin-top: auto; min-height: 3.25rem; padding: .9rem; border: 1px solid var(--encre); background: var(--encre); font: inherit; font-weight: 650; cursor: pointer; color: var(--papier); }
-  #demo :global(.demo-payer:hover:not(:disabled)) { background: var(--haie); border-color: var(--haie); }
-  #demo :global(.demo-payer:disabled) { background: #e4e4dc; border-color: #e4e4dc; color: #5d6157; cursor: not-allowed; }
-  #demo :global(.demo-ok) { margin: .8rem 0 0; font-size: .95rem; padding: .7rem .8rem; background: var(--pre-clair); border: 1px solid var(--haie); }
 
   /* Projets */
   .projets { display: grid; gap: clamp(4rem, 8vw, 7rem); margin-top: 3.5rem; }
@@ -373,7 +305,7 @@ const fleche = '<path d="M5 12h14M13 6l6 6-6 6"/>';
     .offres, .aussi-liste { grid-template-columns: 1fr; }
     .offre, .offre + .offre { padding: 2rem 0 .5rem; border-left: 0; }
     .offre + .offre { border-top: 1px solid var(--ligne); margin-top: 1.5rem; }
-    #calcul :global(.calc), .demo-cadre, .projet, .contact, .moi { grid-template-columns: 1fr; }
+    .projet, .contact, .moi { grid-template-columns: 1fr; }
     .projet.inverse .projet-image { order: 0; }
     .lab ul { grid-template-columns: 1fr 1fr; }
     .etapes { grid-template-columns: 1fr; gap: 1.75rem; }
@@ -382,13 +314,11 @@ const fleche = '<path d="M5 12h14M13 6l6 6-6 6"/>';
     .moi .portrait { max-width: 14rem; }
   }
   @media (max-width: 560px) {
-    #demo :global(.demo) { grid-template-columns: 1fr; }
-    #demo :global(.demo-cal) { border-right: 0; border-bottom: 1px solid var(--ligne); }
     .projet dl div { grid-template-columns: 1fr; gap: .3rem; }
     .contact-creneaux ul { grid-template-columns: 1fr; }
     .lab ul { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .projet-image, .faq summary svg, #calcul :global(.p), .contact-creneaux li a, .contact-creneaux .rdv { transition: none; }
+    .projet-image, .faq summary svg, .contact-creneaux li a, .contact-creneaux .rdv { transition: none; }
   }
 </style>
