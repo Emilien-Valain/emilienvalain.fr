@@ -64,8 +64,8 @@ export const projets = [
 export const lab = [
   { nom: 'MarchyBar', texte: 'La Touch Bar des Mac Intel, sous Linux', lien: 'https://github.com/Emilien-Valain/MarchyBar' },
   { nom: 'T2 Fan Control', texte: 'Piloter les ventilateurs des Mac T2', lien: 'https://github.com/Emilien-Valain/omarchy-t2-fan-control' },
-  { nom: 'SyncPotes', texte: 'Trouver quand toute la bande est libre', lien: 'https://sync-potes.vercel.app' },
-  { nom: 'Comme tu veux', texte: 'Choisir une sortie entre amis, idée contre idée', lien: 'https://comme-tu-veux.vercel.app' },
+  { nom: 'ResolveVoxtral', texte: 'Sous-titres automatiques dans DaVinci Resolve', lien: 'https://github.com/Emilien-Valain/ResolveVoxtral' },
+  { nom: 'ScreenTutorial', texte: 'Un tutoriel pas à pas, capturé en naviguant', lien: 'https://github.com/Emilien-Valain/ScreenTutorial' },
 ];
 
 export const etapes = [
