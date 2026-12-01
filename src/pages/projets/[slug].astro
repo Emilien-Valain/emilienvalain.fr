@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import EnteteSimple from '../../components/EnteteSimple.astro';
+import Pied from '../../components/Pied.astro';
+import { projets } from '../../data/site';
+
+export const prerender = true;
+export function getStaticPaths() {
+  return projets.map((p, i) => ({ params: { slug: p.slug }, props: { p, suivant: projets[(i + 1) % projets.length] } }));
+}
+const { p, suivant } = Astro.props;
+---
+<Base title={`${p.nom} · Étude de cas · Emilien Valain`} description={p.probleme}>
+  <EnteteSimple />
+  <main class="page">
+    <article class="cadre">
+      <span class="code">{p.code}</span>
+      <h1>{p.nom}</h1>
+      <p class="besoin">{p.probleme}</p>
+
+      <figure class="capture">
+        <img src={p.image} alt={`Page d’accueil de ${p.nom}`} width="1440" height="900" />
+        {p.lien && <figcaption><a href={p.lien} rel="noopener" target="_blank">Voir le site en ligne : {p.lienTexte}</a></figcaption>}
+      </figure>
+
+      <div class="corps">
+        <section aria-labelledby="construit">
+          <h2 id="construit">Ce que j’ai construit</h2>
+          <p>{p.solution}</p>
+          <ul class="arbres">{p.details.map((d) => <li>{d}</li>)}</ul>
+        </section>
+        <aside>
+          <h2>Résultat</h2>
+          <p class="resultat">{p.preuve}</p>
+          <h2>Type de projet</h2>
+          <p>{p.role}</p>
+          <h2>Technique</h2>
+          <p>{p.technique}</p>
+        </aside>
+      </div>
+
+      <div class="suite">
+        <p>Un projet qui ressemble au vôtre&nbsp;?</p>
+        <a class="rdv" href="/rdv">Réserver un appel gratuit</a>
+        <a class="suivant" href={`/projets/${suivant.slug}`}>Projet suivant&nbsp;: {suivant.nom}</a>
+      </div>
+    </article>
+  </main>
+  <Pied />
+</Base>
+
+<style>
+  .page { background: var(--pre-clair); padding: clamp(3.5rem, 6vw, 5rem) clamp(1.25rem, 3.4vw, 3rem) clamp(4rem, 7vw, 6rem); }
+  .cadre { max-width: 68rem; margin: 0 auto; }
+  .code { display: inline-block; background: var(--bati); border: 2px solid var(--encre); padding: .1rem .5rem; color: var(--encre); font-weight: 800; letter-spacing: .06em; font-size: .9rem; }
+  h1 { margin: .6rem 0 0; font-weight: 850; font-variation-settings: 'wdth' 92; letter-spacing: -.025em; font-size: clamp(3rem, 1.6rem + 5vw, 6rem); line-height: .92; }
+  .besoin { font-size: clamp(1.2rem, 1rem + .6vw, 1.5rem); max-width: 44ch; margin: 1.2rem 0 0; line-height: 1.4; }
+  .capture { margin: 3rem 0 0; }
+  .capture img { border: 2px solid var(--encre); box-shadow: 0 24px 44px -24px rgb(26 31 22 / .6); width: 100%; height: auto; }
+  figcaption { margin-top: 1rem; }
+  figcaption a { color: var(--encre); font-weight: 700; }
+  .corps { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); margin-top: 3.5rem; }
+  h2 { margin: 0 0 .6rem; font-size: 1.5rem; font-weight: 800; }
+  aside p + h2 { margin-top: 2rem; }
+  .corps p { max-width: 60ch; margin: 0; }
+  .resultat { font-size: 1.25rem; font-weight: 600; }
+  .arbres { list-style: none; padding: 0; margin: 1.2rem 0 0; }
+  .arbres li { position: relative; padding: .35rem 0 .35rem 1.5rem; }
+  .arbres li::before { content: ''; position: absolute; left: .15rem; top: .8rem; width: .7rem; height: .7rem; border-radius: 50%; background: var(--haie); }
+  .suite { margin-top: 4rem; padding-top: 2.6rem; position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; }
+  .suite::before { content: ''; position: absolute; left: 0; right: 0; top: -20px; height: 40px; background: url('/haie.svg') repeat-x 0 0 / 200px 40px; }
+  .suite p { margin: 0; font-size: 1.3rem; font-weight: 700; flex-basis: 100%; }
+  .rdv { padding: .9rem 1.4rem; background: var(--route); border: 2px solid var(--encre); font-weight: 800; text-decoration: none; }
+  .rdv:hover { background: var(--route-clair); }
+  .suivant { font-weight: 700; }
+  @media (max-width: 800px) { .corps { grid-template-columns: 1fr; } }
+</style>

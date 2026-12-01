@@ -1,0 +1,38 @@
+# Développement : `docker compose up -d db`. Production : `docker compose up -d --build`.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: emilienvalain
+      POSTGRES_USER: emilienvalain
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U emilienvalain"]
+      interval: 5s
+      retries: 10
+
+  site:
+    build:
+      context: .
+      args:
+        PUBLIC_POSTHOG_KEY: ${PUBLIC_POSTHOG_KEY:-}
+        PUBLIC_POSTHOG_HOST: ${PUBLIC_POSTHOG_HOST:-https://eu.i.posthog.com}
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://emilienvalain:${POSTGRES_PASSWORD:-dev}@db:5432/emilienvalain
+      HOST: 0.0.0.0
+      PORT: 4321
+    ports:
+      - "127.0.0.1:4321:4321"
+    profiles: ["prod"]
+
+volumes:
+  pgdata:

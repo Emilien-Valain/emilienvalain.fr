@@ -1,0 +1,217 @@
+---
+import Base from '../layouts/Base.astro';
+import ParcellesScene from '../components/ParcellesScene.tsx';
+import Sections from '../components/Sections.astro';
+import { prochainsCreneaux } from '../lib/creneaux';
+import { creneauxPris } from '../lib/db';
+
+export const prerender = false;
+const creneaux = prochainsCreneaux(3, new Date(), await creneauxPris(), true);
+
+const tarifs = [
+  { nom: 'Site vitrine', prix: '600 €', teinte: 'pre' },
+  { nom: 'Réservation, prise de RDV', prix: '1 500 €', teinte: 'bati' },
+  { nom: 'Boutique en ligne', prix: '3 000 €', teinte: 'route' },
+];
+---
+<Base
+  title="Emilien Valain · Développeur freelance aux Herbiers (Vendée)"
+  description="Outils sur mesure pour les TPE de Vendée : réservation, boutique en ligne, gestion. Prix fixe, le code vous appartient. Appel découverte gratuit."
+>
+  <header class="entete">
+    <a class="nom lettrage" href="/">Emilien Valain</a>
+    <nav aria-label="Principale">
+      <a class="lettrage" href="#offres"><span>ZK 01</span>Offres</a>
+      <a class="lettrage" href="#projets"><span>ZK 02</span>Projets</a>
+      <a class="lettrage" href="#methode"><span>ZK 03</span>Méthode</a>
+      <a href="/rdv" class="nav-rdv">Prendre rendez-vous</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="titre">
+      <div class="carte" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => <div class="pli" style={`--i:${i}`}><div class="pli-fond"></div></div>)}
+      </div>
+
+      <p class="toponyme t-ville lettrage" aria-hidden="true">Les Herbiers</p>
+      <p class="toponyme t-bourg lettrage" aria-hidden="true">Mortagne-sur-Sèvre</p>
+
+      <div class="hero-texte">
+        <h1 id="titre" class="lettrage">Vos outils.<br />Sur <em>votre</em><br />terrain.</h1>
+        <p class="accroche lettrage">
+          Développeur aux Herbiers, je construis les outils qui font tourner votre activité&nbsp;: réservation,
+          boutique en ligne, gestion. Prix fixe, et le code vous appartient.
+        </p>
+      </div>
+
+      <!-- La carte 3D couvre tout le hero ; la cellule .scene ne sert qu'à cadrer les parcelles. -->
+      <div class="monde"><ParcellesScene client:only="react" /></div>
+      <div class="scene">
+        <noscript>
+          <img src="/projets/directloc.webp" alt="Capture du site DirectLoc" width="1440" height="900" />
+        </noscript>
+      </div>
+
+      <aside class="legende" aria-labelledby="legende-titre">
+        <h2 id="legende-titre">Légende <span>· tarifs de lancement</span></h2>
+        <ul class="tarifs">
+          {tarifs.map((t) => (
+            <li>
+              <span class={`pastille ${t.teinte}`} aria-hidden="true"></span>
+              <span class="t-nom">{t.nom}</span>
+              <span class="t-prix"><small>dès</small> {t.prix}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="creneaux-titre">Appel gratuit, prochains créneaux&nbsp;:</p>
+        <ul class="creneaux">
+          {creneaux.map((c) => (
+            <li><a href={`/rdv?creneau=${encodeURIComponent(c.iso)}`} data-mesure="creneau_clique"><time datetime={c.iso}>{c.libelle}</time></a></li>
+          ))}
+        </ul>
+        <a class="rdv" href="/rdv">Réserver un appel de 30&nbsp;min</a>
+        <a class="rappel" href="/rdv#rappel" data-mesure="rappel_clique">Ou laissez votre numéro&nbsp;: je vous rappelle sous 24&nbsp;h</a>
+      </aside>
+    </section>
+    <Sections creneaux={creneaux} />
+  </main>
+
+  <a class="barre-mobile" href="/rdv">Réserver un appel gratuit</a>
+</Base>
+
+<style>
+  .entete {
+    position: absolute; inset: 0 0 auto; z-index: 5;
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding: clamp(1rem, 2.2vw, 1.75rem) clamp(1.25rem, 3.4vw, 3rem);
+  }
+  .nom {
+    font-weight: 800; font-variation-settings: 'wdth' 112; text-transform: uppercase; letter-spacing: .14em;
+    text-decoration: none; font-size: 1.05rem;
+  }
+  nav { display: flex; align-items: center; gap: clamp(1rem, 2.2vw, 2rem); }
+  nav a { text-decoration: none; font-weight: 600; display: flex; align-items: baseline; gap: .4em; }
+  nav a span { font-size: .72rem; font-weight: 700; color: var(--haie); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+  nav a:not(.nav-rdv):hover { text-decoration: underline; }
+  .nav-rdv { background: var(--papier); border: 2px solid var(--encre); padding: .45em .9em; }
+  .nav-rdv:hover { background: var(--route); }
+
+  .hero {
+    position: relative; min-height: 100svh; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: 1fr auto; column-gap: 2rem;
+    padding: clamp(5.5rem, 12vh, 8rem) clamp(1.25rem, 3.4vw, 3rem) clamp(.9rem, 2vw, 1.5rem);
+  }
+
+  /* La carte se déplie : quatre volets en accordéon qui s'ouvrent d'un seul geste. */
+  .carte { position: absolute; inset: 0; display: flex; perspective: 1800px; }
+  .pli { flex: 1; overflow: hidden; position: relative; transform-origin: calc(var(--i) * 0%) 50%;
+    animation: deplie 1.3s cubic-bezier(.16, 1, .3, 1) both; }
+  .pli:nth-child(odd) { transform-origin: 100% 50%; --sens: 1; }
+  .pli:nth-child(even) { transform-origin: 0% 50%; --sens: -1; }
+  .pli-fond { position: absolute; top: 0; bottom: 0; width: 400%; left: calc(var(--i) * -100%);
+    background: url('/carte-fond.svg') center top / max(1600px, 100vw) auto repeat-y var(--pre); }
+  /* Lavis clair sous le lettrage, comme sous un cartouche de carte. */
+  .hero::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(100deg, rgb(198 217 160 / .82) 0%, rgb(198 217 160 / .55) 32%, transparent 52%); }
+  .pli::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgb(26 31 22 / calc(.07 * var(--sens, 1))), transparent 40%);
+    animation: ombre-pli 1.3s cubic-bezier(.16, 1, .3, 1) both; }
+  @keyframes deplie { from { transform: rotateY(calc(var(--sens) * 62deg)) scaleX(.55); filter: brightness(.86); } }
+  @keyframes ombre-pli { to { opacity: .35; } }
+
+  /* Toponymes de la carte à plat : capitales espacées, hiérarchie ville / bourg. */
+  .toponyme { position: absolute; z-index: 1; margin: 0; text-transform: uppercase; font-weight: 800; color: var(--encre);
+    --trait: 4px; pointer-events: none; animation: pose .7s 1.1s cubic-bezier(.16, 1, .3, 1) both; }
+  .t-ville { left: 9%; bottom: 17%; font-size: clamp(1.1rem, .8rem + .8vw, 1.6rem); letter-spacing: .32em; }
+  .t-bourg { left: 30%; bottom: 7%; font-size: clamp(.75rem, .6rem + .4vw, 1rem); letter-spacing: .24em; font-weight: 700; }
+  .hero-texte { position: relative; z-index: 3; align-self: center; max-width: 40rem;
+    pointer-events: none; /* laisse passer le survol vers l'écran DirectLoc, en partie sous ce bloc */ }
+  h1 {
+    margin: 0; font-weight: 850; font-variation-settings: 'wdth' 92;
+    font-size: clamp(3.4rem, 1.2rem + 6.6vw, 6.5rem); line-height: .9; letter-spacing: -.025em;
+    --trait: 6px; text-wrap: balance;
+  }
+  h1 em { font-style: italic; font-weight: 500; color: var(--haie); }
+  .accroche {
+    margin: 1.6rem 0 0; max-width: 34ch; font-size: clamp(1.15rem, 1rem + .45vw, 1.4rem); line-height: 1.4;
+    font-weight: 500; --trait: 4px;
+  }
+
+  .scene { position: relative; z-index: 2; grid-row: 1 / 3; grid-column: 2; margin: -5rem -3rem 0 -12rem; min-height: 520px; pointer-events: none; }
+  /* La carte à plat se déplie, puis la carte 3D prend le relais sur tout le hero. */
+  .monde { position: absolute; inset: 0; z-index: 0; }
+  .monde :global(canvas) { animation: apparait 1s .9s cubic-bezier(.16, 1, .3, 1) both; }
+  @keyframes apparait { from { opacity: 0; } }
+
+  .legende {
+    position: relative; z-index: 3; grid-column: 2; grid-row: 2; align-self: end; justify-self: end;
+    width: min(100%, 30rem); background: var(--papier); border: 2px solid var(--encre);
+    padding: .8rem 1.15rem .85rem; box-shadow: 0 14px 30px -14px rgb(26 31 22 / .45);
+    animation: pose .7s .9s cubic-bezier(.16, 1, .3, 1) both;
+  }
+  @keyframes pose { from { opacity: 0; transform: translateY(12px); } }
+  .legende h2 {
+    margin: 0 0 .35rem; padding-bottom: .4rem; border-bottom: 2px solid var(--encre);
+    font-size: .95rem; text-transform: uppercase; letter-spacing: .16em; font-weight: 800;
+  }
+  .legende h2 span { font-weight: 500; letter-spacing: .08em; }
+  .tarifs { list-style: none; margin: 0; padding: 0; }
+  .tarifs li { display: grid; grid-template-columns: 1.6rem 1fr auto; align-items: center; gap: .6rem;
+    padding: .28rem 0; border-bottom: 1px dashed rgb(26 31 22 / .5); }
+  .pastille { width: 1.6rem; height: 1rem; border: 1.5px solid var(--encre); }
+  .pastille.pre { background: var(--pre); box-shadow: inset 0 0 0 3px var(--pre), inset 0 0 0 5px var(--haie); }
+  .pastille.bati { background: var(--bati); }
+  .pastille.route { background: var(--route); }
+  .t-nom { font-weight: 600; }
+  .t-prix { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 1.15rem; white-space: nowrap; }
+  .t-prix small { font-weight: 500; font-size: .8rem; }
+  .creneaux-titre { margin: .7rem 0 .4rem; font-size: .95rem; font-weight: 600; }
+  .creneaux { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+  .creneaux a {
+    display: block; padding: .45rem .3rem; border: 2px solid var(--encre); text-decoration: none; text-align: center;
+    font-weight: 700; font-size: .88rem; white-space: nowrap; background: var(--pre-clair); font-variant-numeric: tabular-nums;
+    transition: background .15s, transform .15s;
+  }
+  .creneaux a:hover { background: var(--route); transform: translateY(-2px); }
+  .rdv {
+    display: block; margin-top: .6rem; padding: .75rem 1rem; text-align: center; text-decoration: none;
+    background: var(--route); border: 2px solid var(--encre); font-weight: 800; font-size: 1.1rem;
+    transition: background .15s;
+  }
+  .rdv:hover { background: var(--route-clair); }
+  .rappel { display: block; margin-top: .55rem; font-size: .95rem; color: var(--eau); font-weight: 600; }
+
+  .barre-mobile { display: none; }
+
+  @media (max-width: 900px) {
+    h1 { --trait: 4px; }
+    .accroche { --trait: 3px; }
+    .t-bourg { display: none; }
+    .t-ville { position: relative; left: auto; bottom: auto; grid-row: 2; grid-column: 1; align-self: end; justify-self: start; margin: 0 0 .6rem; z-index: 3; }
+    nav { gap: .9rem; }
+    nav .nav-rdv { display: none; }
+    nav a span { display: none; }
+    .entete { flex-wrap: wrap; row-gap: .3rem; }
+    h1 { font-size: clamp(3rem, 2rem + 6vw, 4.5rem); }
+    /* Sur téléphone, le lavis suit le bloc de texte, pas la hauteur du hero : les écrans 3D restent nets. */
+    .hero::before { display: none; }
+    .hero-texte::before { content: ''; position: absolute; z-index: -1; inset: -7rem -1.25rem -2rem; pointer-events: none;
+      background: linear-gradient(180deg, rgb(198 217 160 / .85) 75%, transparent); }
+    .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 20rem auto; padding-bottom: 6rem; padding-top: 6rem; }
+    .creneaux { grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); }
+    .scene { grid-column: 1; grid-row: 2; margin: 0 -1.25rem; min-height: 0; }
+    .legende { grid-column: 1; grid-row: 3; width: 100%; justify-self: stretch; }
+    .legende h2 span { display: none; }
+    .barre-mobile {
+      display: block; position: fixed; inset: auto .75rem .75rem; z-index: 10; padding: 1rem; text-align: center;
+      background: var(--route); border: 2px solid var(--encre); font-weight: 800; font-size: 1.1rem; text-decoration: none;
+      box-shadow: 0 10px 24px -8px rgb(26 31 22 / .5);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pli, .pli::after, .legende, .toponyme, .monde :global(canvas) { animation: none; }
+    .creneaux a { transition: none; } .creneaux a:hover { transform: none; }
+  }
+</style>

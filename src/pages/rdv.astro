@@ -1,0 +1,237 @@
+---
+import Base from '../layouts/Base.astro';
+import EnteteSimple from '../components/EnteteSimple.astro';
+import Pied from '../components/Pied.astro';
+import { prochainsCreneaux } from '../lib/creneaux';
+import { db, creneauxPris } from '../lib/db';
+import { envoyer, invitation, admin } from '../lib/email';
+import { champ, emailValide, telephoneValide, estRobot } from '../lib/formulaire';
+
+export const prerender = false;
+
+type Erreurs = Record<string, string>;
+let erreurs: Erreurs = {};
+let valeurs: Record<string, string> = { creneau: Astro.url.searchParams.get('creneau') ?? '', mode: 'telephone' };
+let rappelErreurs: Erreurs = {};
+let rappelValeurs: Record<string, string> = {};
+const rappelOk = Astro.url.searchParams.get('rappel') === 'ok';
+
+const fmtLong = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const quoi = champ(f, 'formulaire', 20);
+
+  if (estRobot(f)) return Astro.redirect('/rdv/confirme', 303);
+
+  if (quoi === 'rdv') {
+    valeurs = { creneau: champ(f, 'creneau', 40), nom: champ(f, 'nom', 120), email: champ(f, 'email', 254), telephone: champ(f, 'telephone', 30), mode: champ(f, 'mode', 20), message: champ(f, 'message', 2000) };
+    const valides = new Set(prochainsCreneaux(500).map((c) => c.iso));
+    if (!valides.has(valeurs.creneau)) erreurs.creneau = 'Choisissez un créneau dans la liste.';
+    if (!valeurs.nom) erreurs.nom = 'Indiquez votre nom.';
+    if (!emailValide(valeurs.email)) erreurs.email = 'Cette adresse email ne semble pas valide. Exemple : marie@gite-du-vallon.fr';
+    if (valeurs.mode !== 'telephone' && valeurs.mode !== 'visio') erreurs.mode = 'Choisissez téléphone ou visio.';
+    if (valeurs.mode === 'telephone' && !telephoneValide(valeurs.telephone)) erreurs.telephone = 'Indiquez un numéro pour que je puisse vous appeler. Exemple : 06 12 34 56 78';
+
+    if (Object.keys(erreurs).length === 0) {
+      const debut = new Date(valeurs.creneau);
+      const lien = valeurs.mode === 'visio' ? `https://meet.jit.si/emilienvalain-${crypto.randomUUID().slice(0, 8)}` : null;
+      try {
+        const sql = await db();
+        const [rdv] = await sql<{ id: number }[]>`
+          insert into rendez_vous (debut, nom, email, telephone, mode, message, lien_visio)
+          values (${debut}, ${valeurs.nom}, ${valeurs.email}, ${valeurs.telephone || null}, ${valeurs.mode}, ${valeurs.message || null}, ${lien})
+          returning id`;
+        const quand = fmtLong.format(debut);
+        const lieu = lien ?? `Je vous appelle au ${valeurs.telephone}`;
+        const ics = invitation({ id: rdv.id, debut, titre: 'Appel découverte avec Emilien Valain', description: `Appel de 30 minutes. ${lien ? 'Lien visio : ' + lien : 'Je vous appelle au ' + valeurs.telephone}.`, lieu, email: valeurs.email });
+        await Promise.allSettled([
+          envoyer({ a: valeurs.email, sujet: `Rendez-vous confirmé : ${quand}`, ics, repondreA: admin(),
+            texte: `Bonjour ${valeurs.nom},\n\nC'est noté pour notre appel de 30 minutes, ${quand}.\n${lien ? `Rejoignez la visio ici : ${lien}` : `Je vous appelle au ${valeurs.telephone}.`}\n\nL'invitation est en pièce jointe pour l'ajouter à votre agenda.\nUn empêchement ? Répondez simplement à cet email.\n\nÀ bientôt,\nEmilien Valain\nemilienvalain.fr` }),
+          envoyer({ a: admin(), sujet: `Nouveau RDV : ${valeurs.nom}, ${quand}`, ics, repondreA: valeurs.email,
+            texte: `${valeurs.nom} <${valeurs.email}>\nTéléphone : ${valeurs.telephone || '—'}\nMode : ${valeurs.mode}${lien ? ' · ' + lien : ''}\n\n${valeurs.message || '(pas de message)'}` }),
+        ]).then((r) => r.forEach((x) => x.status === 'rejected' && console.error('[email]', x.reason)));
+        const q = new URLSearchParams({ creneau: valeurs.creneau, mode: valeurs.mode, ...(lien ? { lien } : {}) });
+        return Astro.redirect(`/rdv/confirme?${q}`, 303);
+      } catch (e: any) {
+        if (e?.code === '23505') erreurs.creneau = 'Ce créneau vient d’être pris. Choisissez-en un autre.';
+        else { console.error('[rdv]', e); erreurs.general = 'La réservation n’a pas pu être enregistrée. Réessayez, ou écrivez-moi à contact@emilienvalain.fr.'; }
+      }
+    }
+  }
+
+  if (quoi === 'rappel') {
+    rappelValeurs = { nom: champ(f, 'nom', 120), telephone: champ(f, 'telephone', 30), activite: champ(f, 'activite', 300) };
+    if (!rappelValeurs.nom) rappelErreurs.nom = 'Indiquez votre nom.';
+    if (!telephoneValide(rappelValeurs.telephone)) rappelErreurs.telephone = 'Ce numéro ne semble pas valide. Exemple : 06 12 34 56 78';
+    if (Object.keys(rappelErreurs).length === 0) {
+      try {
+        const sql = await db();
+        await sql`insert into rappels (nom, telephone, activite) values (${rappelValeurs.nom}, ${rappelValeurs.telephone}, ${rappelValeurs.activite || null})`;
+        await envoyer({ a: admin(), sujet: `À rappeler sous 24 h : ${rappelValeurs.nom}`, texte: `${rappelValeurs.nom}\n${rappelValeurs.telephone}\n\n${rappelValeurs.activite || '(activité non précisée)'}` })
+          .catch((e) => console.error('[email]', e));
+        return Astro.redirect('/rdv?rappel=ok#rappel', 303);
+      } catch (e) {
+        console.error('[rappel]', e);
+        rappelErreurs.general = 'La demande n’a pas pu être enregistrée. Réessayez, ou écrivez-moi à contact@emilienvalain.fr.';
+      }
+    }
+  }
+}
+
+const pris = await creneauxPris();
+const creneaux = prochainsCreneaux(200, new Date(), pris);
+const jours = new Map<string, typeof creneaux>();
+const fmtJour = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' });
+const fmtHeure = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
+for (const c of creneaux) {
+  const j = fmtJour.format(c.debut);
+  if (!jours.has(j)) jours.set(j, []);
+  jours.get(j)!.push(c);
+}
+const choisiDisponible = creneaux.some((c) => c.iso === valeurs.creneau);
+if (valeurs.creneau && !choisiDisponible && !erreurs.creneau && Astro.request.method === 'GET') erreurs.creneau = 'Ce créneau n’est plus disponible. Choisissez-en un autre.';
+---
+<Base title="Prendre rendez-vous · Emilien Valain" description="Réservez un appel découverte gratuit de 30 minutes, par téléphone ou en visio. Ou laissez votre numéro : rappel sous 24 h.">
+  <EnteteSimple />
+  <main class="page">
+    <div class="cadre">
+      <h1>Un appel de 30 minutes, gratuit</h1>
+      <p class="intro">Choisissez un créneau. Vous recevez la confirmation par email, avec l’invitation à ajouter à votre agenda.</p>
+
+      <form method="post" class="rdv-form" novalidate>
+        <input type="hidden" name="formulaire" value="rdv" />
+        <div class="piege" aria-hidden="true"><label>Site web <input name="site_web" tabindex="-1" autocomplete="off" /></label></div>
+        {erreurs.general && <p class="erreur-generale" role="alert">{erreurs.general}</p>}
+
+        <fieldset class="creneaux-bloc" aria-describedby={erreurs.creneau ? 'err-creneau' : undefined}>
+          <legend>1. Le créneau</legend>
+          {erreurs.creneau && <p class="erreur" id="err-creneau" role="alert">{erreurs.creneau}</p>}
+          {jours.size === 0 && <p>Aucun créneau libre pour l’instant. Laissez votre numéro plus bas, je vous rappelle sous 24 h.</p>}
+          <div class="jours">
+            {[...jours].map(([jour, liste]) => (
+              <div class="jour-bloc">
+                <p class="jour-nom">{jour}</p>
+                <div class="heures">
+                  {liste.map((c) => (
+                    <label class="heure">
+                      <input type="radio" name="creneau" value={c.iso} checked={c.iso === valeurs.creneau} required />
+                      <span>{fmtHeure.format(c.debut)}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="coordonnees">
+          <legend>2. Vos coordonnées</legend>
+          <div class="ligne">
+            <label for="nom">Nom</label>
+            <input id="nom" name="nom" autocomplete="name" value={valeurs.nom} required aria-invalid={!!erreurs.nom} aria-describedby={erreurs.nom ? 'err-nom' : undefined} />
+            {erreurs.nom && <p class="erreur" id="err-nom">{erreurs.nom}</p>}
+          </div>
+          <div class="ligne">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" value={valeurs.email} required aria-invalid={!!erreurs.email} aria-describedby={erreurs.email ? 'err-email' : undefined} />
+            {erreurs.email && <p class="erreur" id="err-email">{erreurs.email}</p>}
+          </div>
+          <div class="ligne mode">
+            <span class="label">Comment on se parle&nbsp;?</span>
+            <div class="choix">
+              <label><input type="radio" name="mode" value="telephone" checked={valeurs.mode !== 'visio'} /> Par téléphone</label>
+              <label><input type="radio" name="mode" value="visio" checked={valeurs.mode === 'visio'} /> En visio (lien envoyé par email)</label>
+            </div>
+          </div>
+          <div class="ligne">
+            <label for="telephone">Téléphone <small>(obligatoire pour un appel)</small></label>
+            <input id="telephone" name="telephone" type="tel" autocomplete="tel" value={valeurs.telephone} aria-invalid={!!erreurs.telephone} aria-describedby={erreurs.telephone ? 'err-tel' : undefined} />
+            {erreurs.telephone && <p class="erreur" id="err-tel">{erreurs.telephone}</p>}
+          </div>
+          <div class="ligne">
+            <label for="message">Votre activité, votre projet <small>(facultatif)</small></label>
+            <textarea id="message" name="message" rows="4" placeholder="Ex. : 2 gîtes à Mortagne, je passe tout par Booking.">{valeurs.message}</textarea>
+          </div>
+          <button type="submit" class="valider">Réserver l’appel</button>
+          <p class="note">Vos coordonnées servent uniquement à organiser cet appel. <a href="/confidentialite">Confidentialité</a></p>
+        </fieldset>
+      </form>
+
+      <section id="rappel" class="rappel-bloc" aria-labelledby="rappel-titre">
+        <h2 id="rappel-titre">Vous préférez être rappelé&nbsp;?</h2>
+        <p>Laissez votre numéro, je vous rappelle sous 24&nbsp;h, garanti.</p>
+        {rappelOk ? (
+          <p class="succes" role="status">C’est noté. Je vous rappelle dans les 24 heures.</p>
+        ) : (
+          <form method="post" action="/rdv#rappel" novalidate class="rappel-form">
+            <input type="hidden" name="formulaire" value="rappel" />
+            <div class="piege" aria-hidden="true"><label>Site web <input name="site_web" tabindex="-1" autocomplete="off" /></label></div>
+            {rappelErreurs.general && <p class="erreur-generale" role="alert">{rappelErreurs.general}</p>}
+            <div class="ligne">
+              <label for="r-nom">Nom</label>
+              <input id="r-nom" name="nom" autocomplete="name" value={rappelValeurs.nom} required aria-invalid={!!rappelErreurs.nom} />
+              {rappelErreurs.nom && <p class="erreur">{rappelErreurs.nom}</p>}
+            </div>
+            <div class="ligne">
+              <label for="r-tel">Téléphone</label>
+              <input id="r-tel" name="telephone" type="tel" autocomplete="tel" value={rappelValeurs.telephone} required aria-invalid={!!rappelErreurs.telephone} />
+              {rappelErreurs.telephone && <p class="erreur">{rappelErreurs.telephone}</p>}
+            </div>
+            <div class="ligne large">
+              <label for="r-act">Votre activité <small>(facultatif)</small></label>
+              <input id="r-act" name="activite" value={rappelValeurs.activite} placeholder="Ex. : chambres d’hôtes aux Herbiers" />
+            </div>
+            <button type="submit" class="valider">Être rappelé</button>
+          </form>
+        )}
+      </section>
+    </div>
+  </main>
+  <Pied />
+</Base>
+
+<style>
+  .page { background: var(--pre-clair); padding: clamp(3.5rem, 6vw, 5rem) clamp(1.25rem, 3.4vw, 3rem) clamp(4rem, 7vw, 6rem); }
+  .cadre { max-width: 64rem; margin: 0 auto; }
+  h1 { margin: 0; font-weight: 850; font-variation-settings: 'wdth' 92; letter-spacing: -.02em; font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.4rem); line-height: .98; text-wrap: balance; }
+  .intro { font-size: 1.25rem; max-width: 50ch; margin: 1rem 0 0; }
+  .rdv-form { margin-top: 2.5rem; display: grid; gap: 2rem; }
+  fieldset { margin: 0; padding: 1.4rem; background: var(--papier); border: 2px solid var(--encre); min-width: 0; }
+  legend { font-weight: 850; font-size: 1.3rem; padding: 0 .4rem; }
+  .jours { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.4rem 2rem; margin-top: .6rem; }
+  .jour-nom::first-letter { text-transform: uppercase; }
+  .jour-nom { margin: 0 0 .5rem; font-weight: 750; border-bottom: 1px dashed rgb(26 31 22 / .5); padding-bottom: .3rem; }
+  .heures { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .heure { position: relative; }
+  .heure input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .heure span { display: block; padding: .5rem .75rem; border: 2px solid var(--encre); background: var(--pre-clair); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .heure:hover span { background: var(--pre); }
+  .heure input:checked + span { background: var(--route); }
+  .heure input:focus-visible + span { outline: 3px solid var(--eau); outline-offset: 2px; }
+  .coordonnees { display: grid; gap: 1.2rem; }
+  .ligne { display: grid; gap: .35rem; }
+  label, .label { font-weight: 650; }
+  small { font-weight: 500; }
+  input:not([type='radio']), textarea {
+    font: inherit; padding: .75rem .85rem; border: 2px solid var(--encre); background: #fff; color: var(--encre); border-radius: 0; max-width: 34rem; width: 100%;
+  }
+  input[aria-invalid='true'] { border-color: #a32a12; box-shadow: inset 0 0 0 1px #a32a12; }
+  input::placeholder, textarea::placeholder { color: #5d6157; }
+  .choix { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; }
+  .choix label { font-weight: 500; display: flex; align-items: center; gap: .45rem; cursor: pointer; }
+  .choix input { accent-color: var(--route); width: 1.2rem; height: 1.2rem; }
+  .valider { justify-self: start; padding: .95rem 1.6rem; border: 2px solid var(--encre); background: var(--route); font: inherit; font-weight: 800; font-size: 1.1rem; cursor: pointer; color: var(--encre); }
+  .valider:hover { background: var(--route-clair); }
+  .note { margin: 0; font-size: .95rem; }
+  .erreur { margin: 0; color: #a32a12; font-weight: 600; }
+  .erreur-generale { margin: 0; padding: .8rem 1rem; border: 2px solid #a32a12; background: #fbe6e1; font-weight: 600; }
+  .piege { position: absolute; left: -9999px; }
+  .rappel-bloc { margin-top: clamp(4rem, 7vw, 5.5rem); position: relative; padding-top: 2.6rem; }
+  .rappel-bloc::before { content: ''; position: absolute; left: 0; right: 0; top: -20px; height: 40px; background: url('/haie.svg') repeat-x 0 0 / 200px 40px; }
+  .rappel-bloc h2 { margin: 0; font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem); font-weight: 850; letter-spacing: -.02em; }
+  .rappel-form { margin-top: 1.4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1.4rem; align-items: start; max-width: 48rem; }
+  .rappel-form .large, .rappel-form .valider, .rappel-form .erreur-generale { grid-column: 1 / -1; }
+  .succes { margin-top: 1rem; padding: 1rem 1.2rem; background: var(--papier); border: 2px solid var(--haie); font-weight: 700; max-width: 40rem; }
+  @media (max-width: 640px) { .rappel-form { grid-template-columns: 1fr; } fieldset { padding: 1.1rem; } }
+</style>

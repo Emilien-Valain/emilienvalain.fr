@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import EnteteSimple from '../components/EnteteSimple.astro';
+import Pied from '../components/Pied.astro';
+import { contact } from '../data/site';
+export const prerender = true;
+---
+<Base title="Confidentialité · Emilien Valain" description="Quelles données sont collectées sur emilienvalain.fr, pourquoi, et combien de temps.">
+  <EnteteSimple />
+  <main class="page texte-legal">
+    <h1>Confidentialité</h1>
+    <p>Responsable du traitement : Emilien Valain, entrepreneur individuel, 2 rue de la Bachellerie, 85290 Saint-Laurent-sur-Sèvre, <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+    <h2>Ce qui est collecté, et pourquoi</h2>
+    <ul>
+      <li><strong>Prise de rendez-vous</strong> : nom, email, téléphone, mode d’appel et message. Pour organiser l’appel et vous recontacter à son sujet. Base légale : mesures précontractuelles à votre demande.</li>
+      <li><strong>Demande de rappel</strong> : nom, téléphone et activité. Pour vous rappeler. Même base légale.</li>
+      <li><strong>Mesure d’audience</strong> : pages vues et actions sur le site (réservation, calculateur), sans cookie ni identifiant conservé d’une visite à l’autre, via PostHog (serveurs dans l’Union européenne). Base légale : intérêt légitime à améliorer le site.</li>
+    </ul>
+    <h2>Combien de temps</h2>
+    <p>Les demandes de rendez-vous et de rappel sont conservées 3 ans après le dernier contact, puis supprimées. Si vous devenez client, les données nécessaires à la facturation sont conservées 10 ans, comme la loi l’impose.</p>
+    <h2>Qui y a accès</h2>
+    <p>Moi seul. Les données sont stockées sur le serveur qui héberge ce site (voir les mentions légales) et ne sont ni vendues ni transmises à des tiers. Les emails passent par la messagerie OVH.</p>
+    <h2>Vos droits</h2>
+    <p>Vous pouvez accéder à vos données, les corriger, les supprimer ou vous opposer à leur traitement en écrivant à <a href={`mailto:${contact.email}`}>{contact.email}</a>. En cas de désaccord, vous pouvez saisir la CNIL (cnil.fr).</p>
+    <p><small>Dernière mise à jour : décembre 2026.</small></p>
+  </main>
+  <Pied />
+</Base>

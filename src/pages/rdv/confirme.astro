@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import EnteteSimple from '../../components/EnteteSimple.astro';
+import Pied from '../../components/Pied.astro';
+
+export const prerender = false;
+const p = Astro.url.searchParams;
+const debut = p.get('creneau') ? new Date(p.get('creneau')!) : null;
+const valide = debut && !Number.isNaN(+debut);
+const lien = p.get('lien')?.startsWith('https://meet.jit.si/') ? p.get('lien') : null;
+const quand = valide ? new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(debut!) : null;
+---
+<Base title="Rendez-vous confirmé · Emilien Valain" description="Votre appel découverte est réservé.">
+  <EnteteSimple />
+  <main class="page">
+    <div class="cadre">
+      <h1>C’est réservé.</h1>
+      {quand ? (
+        <p class="quand">Notre appel de 30 minutes&nbsp;: <strong>{quand}</strong>.</p>
+      ) : (
+        <p class="quand">Votre demande est enregistrée.</p>
+      )}
+      {lien ? (
+        <p>La visio aura lieu ici&nbsp;: <a href={lien}>{lien}</a>. Le lien est aussi dans votre email.</p>
+      ) : quand && <p>Je vous appellerai au numéro indiqué.</p>}
+      <p>Vous allez recevoir un email de confirmation avec l’invitation à ajouter à votre agenda. Rien reçu d’ici quelques minutes&nbsp;? Regardez dans les indésirables, ou écrivez-moi à <a href="mailto:contact@emilienvalain.fr">contact@emilienvalain.fr</a>.</p>
+      <p class="pour-preparer">Pour gagner du temps pendant l’appel, notez ce que vous faites aujourd’hui à la main, et ce que vous payez chaque mois en logiciels ou en commissions.</p>
+      <a class="retour" href="/">Retour à l’accueil</a>
+    </div>
+  </main>
+  <Pied />
+</Base>
+
+<style>
+  .page { background: var(--pre-clair); padding: clamp(3.5rem, 7vw, 6rem) clamp(1.25rem, 3.4vw, 3rem); min-height: 60vh; }
+  .cadre { max-width: 46rem; margin: 0 auto; }
+  h1 { margin: 0; font-weight: 850; font-variation-settings: 'wdth' 92; letter-spacing: -.02em; font-size: clamp(2.8rem, 1.6rem + 4vw, 5rem); line-height: .95; }
+  .quand { font-size: 1.35rem; margin: 1.4rem 0 0; }
+  p { max-width: 60ch; }
+  a { color: var(--encre); font-weight: 650; }
+  .pour-preparer { margin-top: 1.6rem; padding: 1rem 1.2rem; background: var(--papier); border: 2px solid var(--encre); }
+  .retour { display: inline-block; margin-top: 1.6rem; color: var(--encre); }
+</style>

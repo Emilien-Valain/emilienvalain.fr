@@ -1,0 +1,24 @@
+---
+import { contact } from '../data/site';
+---
+<footer class="pied">
+  <div class="cadre pied-grille">
+    <p><strong>Emilien Valain</strong>, entrepreneur individuel<br />2 rue de la Bachellerie, 85290 Saint-Laurent-sur-Sèvre<br />SIRET 898 875 059 00039 · TVA non applicable, art. 293 B du CGI</p>
+    <ul>
+      <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+      <li><a href={contact.github} rel="noopener" target="_blank">GitHub</a></li>
+      <li><a href="/mentions-legales">Mentions légales</a></li>
+      <li><a href="/confidentialite">Confidentialité</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .cadre { max-width: 76rem; margin: 0 auto; }
+  .pied { background: var(--encre); color: var(--papier); padding: 2.5rem clamp(1.25rem, 3.4vw, 3rem) 6rem; font-size: .95rem; }
+  .pied-grille { display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
+  .pied p { margin: 0; line-height: 1.6; }
+  .pied ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+  .pied a { color: var(--pre); }
+  @media (min-width: 901px) { .pied { padding-bottom: 2.5rem; } }
+</style>

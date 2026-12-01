@@ -1,0 +1,28 @@
+---
+// En-tête des pages intérieures : une bande de carte, le nom, le retour à l'accueil.
+---
+<header class="entete-simple">
+  <a class="nom lettrage" href="/">Emilien Valain</a>
+  <nav aria-label="Principale">
+    <a class="lettrage" href="/#offres">Offres</a>
+    <a class="lettrage" href="/#projets">Projets</a>
+    <a href="/rdv" class="nav-rdv"><span class="long">Prendre rendez-vous</span><span class="court">Rendez-vous</span></a>
+  </nav>
+</header>
+
+<style>
+  .entete-simple {
+    position: relative; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding: 1.4rem clamp(1.25rem, 3.4vw, 3rem) 2.4rem;
+    background: url('/carte-bocage.svg') center 30% / 1600px auto var(--pre);
+  }
+  .entete-simple::after { content: ''; position: absolute; left: 0; right: 0; bottom: -20px; height: 40px; background: url('/haie.svg') repeat-x 0 0 / 200px 40px; z-index: 1; }
+  .nom { font-weight: 800; font-variation-settings: 'wdth' 112; text-transform: uppercase; letter-spacing: .14em; text-decoration: none; }
+  nav { display: flex; align-items: center; gap: 1.6rem; }
+  nav a { text-decoration: none; font-weight: 600; }
+  nav a:not(.nav-rdv):hover { text-decoration: underline; }
+  .nav-rdv { background: var(--papier); border: 2px solid var(--encre); padding: .45em .9em; }
+  .nav-rdv:hover { background: var(--route); }
+  .court { display: none; }
+  @media (max-width: 700px) { nav a:not(.nav-rdv), .long { display: none; } .court { display: inline; } .nom { font-size: .9rem; letter-spacing: .1em; } }
+</style>

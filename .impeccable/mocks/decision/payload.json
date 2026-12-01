@@ -1,0 +1,84 @@
+{
+  "title": "Choisis l'univers visuel du site",
+  "question": "Le tirage a désigné « Le cadastre du bocage ». Garde-le, prends une alternative, ou relance.",
+  "options": [
+    {
+      "id": "assigned", "kind": "assigned", "label": "Le cadastre du bocage", "kicker": "THE ROLL",
+      "lineage": "Plan cadastral et carte IGN 1:25 000 du bocage vendéen",
+      "thesis": "Un outil sur mesure, c'est une parcelle à vous : on ne loue plus, on possède.",
+      "palette": ["#b9d08a", "#2f5a2c", "#e2702a", "#3d7cc9", "#e9a6a0", "#1a1f16"],
+      "materials": ["haies du bocage tracées en vert profond", "parcelles numérotées façon cadastre", "légende de carte encadrée"],
+      "viewport": "Une carte du bocage couvre tout l'écran ; titre « Vos outils. Sur votre terrain. » ; en 3D, les écrans de DirectLoc, Taran et Stigey posés sur leurs parcelles ; la légende de carte = les 3 tarifs + bouton orange « Réserver un appel ».",
+      "risk": "Si la carte est trop littérale, ça peut faire « office de tourisme » plutôt que développeur.",
+      "raised": [
+        {"from": "challenger-miura", "raise": "La carte se déplie d'un geste au chargement : pliée, en ouverture, dépliée, comme une vraie carte IGN."},
+        {"from": "challenger-cracktro", "raise": "Aucune carte-boîte : les sections sont délimitées par des haies, jamais par des cadres."},
+        {"from": "challenger-terminal", "raise": "Chaque zone porte son code de parcelle (ZK 0412…), qui sert aussi d'ancre de navigation."},
+        {"from": "challenger-chromato", "raise": "Le calculateur et les créneaux de RDV recolorent la carte elle-même au lieu d'ouvrir des widgets."}
+      ],
+      "html": ".impeccable/mocks/decision/assigned.html"
+    },
+    {
+      "id": "model-pick", "kind": "pick", "label": "La salle à tracer", "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Plans de coque des chantiers navals des Herbiers, tracés à l'échelle 1",
+      "thesis": "Aux Herbiers on trace les bateaux à taille réelle avant de les construire : même méthode pour vos outils.",
+      "palette": ["#cfccc4", "#15171c", "#c8372d", "#1d2a44", "#f4f3ef"],
+      "materials": ["sol gris de salle à tracer", "lignes de coque à l'encre et à la craie rouge", "cartouche de plan"],
+      "viewport": "Les couples d'une coque tracés en grand à droite ; titre « Construit sur mesure, comme ici. » ; boutons RDV et rappel sous 24 h ; cartouche de plan avec les 3 tarifs.",
+      "risk": "Familier : le « plan technique » est un code courant des portfolios de dev, et la référence navale doit être expliquée.",
+      "html": ".impeccable/mocks/decision/model-pick.html"
+    },
+    {
+      "id": "challenger-miura", "kind": "challenger", "catalogId": "paper-folds-pleats-deployable-miura-orbit-sheet",
+      "label": "Feuille Miura dépliable", "verdict": "declined", "lineage": "Pliage spatial Miura-ori",
+      "thesis": "Le site comme une feuille qui se déploie d'un seul geste.",
+      "palette": ["#f4f4f2", "#c9a227", "#8c8a86", "#a9c4dc", "#121212"], "materials": ["papier mat", "feuille d'or"],
+      "viewport": "Un paquet doré qui se déplie en voile plissée.",
+      "case": "Esthétique aérospatiale : un gîteur vendéen ne s'y reconnaît pas, et l'offre se cache dans le pliage.",
+      "risk": "Cache l'offre derrière l'animation.", "kept": "Le dépliage en un geste, appliqué à la carte.",
+      "hero": "https://impeccable.style/worlds/cards/paper-folds-pleats-deployable-miura-orbit-sheet-hero.webp"
+    },
+    {
+      "id": "challenger-chromato", "kind": "challenger", "catalogId": "reefs-bioluminescent-nocturnal-chromatophore-skin-language",
+      "label": "Peau de seiche", "verdict": "declined", "lineage": "Chromatophores de céphalopode",
+      "thesis": "L'interface change de peau selon le contexte.",
+      "palette": ["#efe3d3", "#8a3b22", "#2fb3a0", "#3a2a22"], "materials": ["pigments vivants", "shaders"],
+      "viewport": "Une peau animée qui affiche des motifs.",
+      "case": "Aucun lien avec la cible, et rend les tarifs illisibles.",
+      "risk": "Gadget visuel sans message.", "kept": "L'état s'affiche sur la surface même : la carte se recolore.",
+      "hero": "https://impeccable.style/worlds/cards/reefs-bioluminescent-nocturnal-chromatophore-skin-language-hero.webp"
+    },
+    {
+      "id": "challenger-terminal", "kind": "challenger", "catalogId": "pop-culture-shelf-industrial-starship-terminal",
+      "label": "Terminal de vaisseau", "verdict": "declined", "lineage": "Terminaux SF à phosphore",
+      "thesis": "Le site comme console de bord.",
+      "palette": ["#0b0f0b", "#4cff7a", "#ffb000", "#e8e4d8"], "materials": ["phosphore CRT", "plaques pochoir"],
+      "viewport": "Écran noir qui tape le texte en majuscules vertes.",
+      "case": "Le cliché « dev = terminal » : effraie un public non technique.",
+      "risk": "Exactement ce que les TPE fuient.", "kept": "Chaque zone étiquetée par un code, ici le numéro de parcelle.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-industrial-starship-terminal-hero.webp"
+    },
+    {
+      "id": "challenger-cracktro", "kind": "challenger", "catalogId": "operate-c-cracktro-scroller-queue",
+      "label": "Écran cracktro", "verdict": "declined", "lineage": "Intros démoscène",
+      "thesis": "Profondeur au lieu de boîtes.",
+      "palette": ["#050505", "#e8e2d0", "#7a7a7a", "#ffb000"], "materials": ["vide émissif", "poussière d'étoiles"],
+      "viewport": "Une ligne ivoire sur fond noir, des points qui dérivent derrière.",
+      "case": "Culture underground, illisible pour la cible.",
+      "risk": "Hermétique.", "kept": "Jamais de cadre autour du contenu : ici, des haies.",
+      "hero": "https://impeccable.style/worlds/cards/operate-c-cracktro-scroller-queue-hero.webp"
+    }
+  ],
+  "reroll": {"registers": ["safer", "bolder"]},
+  "buildPath": {"value": "code", "toggle": false},
+  "canon": true,
+  "canonCard": {
+    "kind": "canon", "label": "Le standard des portfolios de dev",
+    "thesis": "Fond sombre, dégradé violet-cyan, grille de cartes : ce que livrent la plupart des freelances.",
+    "palette": ["#0b0d12", "#f2f4f8", "#7c5cff", "#2ad1ff"], "materials": ["mode sombre", "cartes arrondies", "dégradés"],
+    "viewport": "Titre centré « Développeur freelance full-stack », deux boutons, trois cartes de projets.",
+    "risk": "Impossible à distinguer des autres, et intimidant pour un artisan.",
+    "html": ".impeccable/mocks/decision/canon.html"
+  },
+  "steer": true
+}

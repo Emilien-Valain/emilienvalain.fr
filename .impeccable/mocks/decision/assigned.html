@@ -1,0 +1,40 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=1440"><title>Cadastre du bocage</title>
+<style>
+*{box-sizing:border-box;margin:0}body{width:1440px;height:900px;overflow:hidden;background:#b9d08a;font-family:"Archivo",system-ui,sans-serif;color:#1a1f16}
+.map{position:absolute;inset:0}
+nav{position:absolute;top:28px;left:48px;right:48px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+nav b{font-size:24px;letter-spacing:.18em;text-transform:uppercase}
+nav span{font-size:15px;margin-left:28px;letter-spacing:.12em;text-transform:uppercase}
+h1{position:absolute;left:48px;top:150px;width:780px;font-size:104px;line-height:.92;font-weight:800;letter-spacing:-.02em;z-index:3}
+h1 i{font-style:italic;font-weight:500;color:#2f5a2c}
+.sub{position:absolute;left:52px;top:500px;width:520px;font-size:22px;line-height:1.35;z-index:3}
+.legend{position:absolute;right:48px;bottom:48px;width:440px;background:#f6f7f0;border:2px solid #1a1f16;padding:26px 28px;z-index:3}
+.legend h2{font-size:22px;letter-spacing:.2em;text-transform:uppercase;border-bottom:2px solid #1a1f16;padding-bottom:10px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;font-size:22px;padding:8px 0;border-bottom:1px dashed #1a1f16}
+.row s{text-decoration:none;display:inline-block;width:26px;height:18px;margin-right:12px;vertical-align:middle}
+.cta{display:block;margin-top:20px;background:#e2702a;color:#1a1f16;font-weight:800;font-size:24px;padding:18px;text-align:center;border:2px solid #1a1f16}
+.screen{position:absolute;background:#fff;border:2px solid #1a1f16;box-shadow:0 30px 0 -14px rgba(26,31,22,.35);z-index:2}
+.pn{position:absolute;font-size:40px;font-weight:800;color:#2f5a2c;z-index:2;letter-spacing:.05em}
+</style></head><body>
+<svg class="map" viewBox="0 0 1440 900" preserveAspectRatio="none">
+<g fill="none" stroke="#2f5a2c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 120 C300 140 520 90 760 130 S1200 160 1440 110"/><path d="M640 0 C660 200 600 400 700 560 S760 800 720 900"/>
+<path d="M700 560 C900 520 1100 600 1440 540"/><path d="M0 640 C200 610 420 700 700 560"/><path d="M1060 130 C1040 300 1120 420 1100 580"/>
+<path d="M330 120 C350 300 290 450 320 640"/></g>
+<path d="M0 760 C300 730 600 820 900 760 S1300 700 1440 760" stroke="#3d7cc9" stroke-width="14" fill="none"/>
+<path d="M760 0 L860 900" stroke="#e2702a" stroke-width="10" fill="none"/>
+<g fill="#a7c274"><path d="M720 140 L1040 150 L1060 400 L740 420Z"/><path d="M1120 160 L1440 130 L1440 520 L1120 560Z"/></g>
+<g fill="#e9a6a0" stroke="#1a1f16" stroke-width="2"><rect x="880" y="210" width="60" height="40"/><rect x="1240" y="240" width="50" height="70"/></g>
+</svg>
+<nav><b>Emilien Valain</b><div><span>Offres</span><span>Projets</span><span>Fonctionnement</span><span>Appeler</span></div></nav>
+<h1>Vos outils.<br>Sur <i>votre</i><br>terrain.</h1>
+<p class="sub">Développeur aux Herbiers. Réservation, e-commerce, back-office : des outils sur mesure, à prix fixe, dont vous êtes propriétaire.</p>
+<div class="screen" style="left:780px;top:180px;width:300px;height:200px;transform:rotate(-4deg)"></div>
+<div class="screen" style="left:1150px;top:200px;width:240px;height:170px;transform:rotate(3deg)"></div>
+<div class="pn" style="left:790px;top:420px">ZK 0412</div><div class="pn" style="left:1160px;top:390px">ZK 0413</div>
+<div class="legend"><h2>Légende · Tarifs</h2>
+<div class="row"><span><s style="background:#a7c274"></s>Site vitrine</span><b>dès 600 €</b></div>
+<div class="row"><span><s style="background:#e9a6a0"></s>Réservation</span><b>dès 1 500 €</b></div>
+<div class="row"><span><s style="background:#e2702a"></s>E-commerce</span><b>dès 3 000 €</b></div>
+<a class="cta">Réserver un appel de 30 min</a></div>
+</body></html>

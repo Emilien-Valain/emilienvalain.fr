@@ -1,0 +1,36 @@
+{
+  "name": "emilienvalain",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.1.14",
+    "@astrojs/react": "^7.1.9",
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@react-three/fiber": "^9.8.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "astro": "^7.4.13",
+    "nodemailer": "^10.6.2",
+    "postgres": "^4.2.0",
+    "posthog-js": "^1.456.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/three": "^0.187.0",
+    "d3-delaunay": "^6.0.6",
+    "typescript": "^6.0.3"
+  }
+}

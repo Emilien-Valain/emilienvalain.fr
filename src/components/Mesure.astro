@@ -1,0 +1,25 @@
+---
+// Mesure d'audience PostHog sans cookie : rien n'est stocké sur l'appareil, donc pas de bandeau de consentement.
+const cle = import.meta.env.PUBLIC_POSTHOG_KEY;
+---
+{cle && (
+  <script>
+    import posthog from 'posthog-js';
+    posthog.init(import.meta.env.PUBLIC_POSTHOG_KEY, {
+      api_host: import.meta.env.PUBLIC_POSTHOG_HOST || 'https://eu.i.posthog.com',
+      persistence: 'memory',
+      disable_session_recording: true,
+      autocapture: false,
+      capture_pageview: true,
+      person_profiles: 'identified_only',
+    });
+    (window as any).mesure = (evt: string, props?: Record<string, unknown>) => posthog.capture(evt, props);
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest('a[data-mesure]');
+      if (a) posthog.capture(a.getAttribute('data-mesure')!);
+    });
+    const p = new URLSearchParams(location.search);
+    if (location.pathname === '/rdv/confirme' && p.get('creneau')) posthog.capture('rdv_reserve', { mode: p.get('mode') });
+    if (location.pathname === '/rdv' && p.get('rappel') === 'ok') posthog.capture('rappel_demande');
+  </script>
+)}
