@@ -10,15 +10,18 @@ const PROJETS: Projet[] = [
   { slug: 'stigey', nom: 'Stigey', code: 'ZK 0414', image: '/projets/stigey.webp', etiquette: [-1.75, 1.25], pos: [2.2, 0, 0.5], rot: -0.22 },
 ];
 
-const ENCRE = '#1a1f16', PAPIER = '#f6f7f0', BATI = '#e9a6a0', HAIE = '#2f5a2c';
+const ENCRE = '#1a1f16', PAPIER = '#f7f7f2', BATI = '#e8d3c8', HAIE = '#2f4a2e';
 const PX = 50; // 1 unité de scène = 50 px de carte
 const ZONE = { x: 300, y: 350, l: 1000, h: 700 }; // zone nette sous les parcelles, centrée sur (800, 700)
 const LARGE = { x: 0, y: 0, l: 1600, h: 1300 }; // tout ce que la caméra peut voir (derrière elle : inutile)
-const PRE = '#b9d08a';
+const PRE = '#e3e7d8';
+const HALO = '#e6e9dc'; // défonce claire sous le lettrage posé au sol
 
-// Seul nom posé au sol : la rivière, en italique bleu (convention IGN). Les villes sont en HTML.
-const LIEUX: { nom: string; x: number; y: number; taille: number; angle: number }[] = [
+// Noms posés au sol : la rivière en italique bleu (convention IGN), les villes en capitales espacées.
+const LIEUX: { nom: string; x: number; y: number; taille: number; angle: number; ville?: boolean }[] = [
   { nom: 'la Sèvre Nantaise', x: 600, y: 820, taille: 15, angle: -0.04 },
+  { nom: 'LES HERBIERS', x: 560, y: 990, taille: 22, angle: -0.03, ville: true },
+  { nom: 'MORTAGNE-SUR-SÈVRE', x: 1110, y: 455, taille: 14, angle: 0.02, ville: true },
 ];
 
 /** Rasterise une zone de la carte SVG (+ le nom de la rivière). */
@@ -30,10 +33,11 @@ function raster(img: HTMLImageElement, z: { x: number; y: number; l: number; h: 
   // Sur téléphone, la rivière sort du cadre à gauche : son nom serait coupé, on ne le pose pas.
   for (const l of window.matchMedia('(min-width: 901px)').matches ? LIEUX : []) {
     g.save(); g.translate(l.x, l.y); g.rotate(l.angle);
-    g.font = `italic 500 ${l.taille}px "Archivo Variable", sans-serif`; g.textAlign = 'center';
-    (g as any).letterSpacing = `${l.taille * 0.08}px`;
-    g.lineWidth = l.taille * 0.25; g.strokeStyle = '#d3dfa6'; g.strokeText(l.nom, 0, 0);
-    g.fillStyle = '#2f6db8'; g.fillText(l.nom, 0, 0); g.restore();
+    g.font = l.ville ? `800 ${l.taille}px "Archivo Variable", sans-serif` : `italic 500 ${l.taille}px "Archivo Variable", sans-serif`;
+    g.textAlign = 'center';
+    (g as any).letterSpacing = `${l.taille * (l.ville ? 0.36 : 0.08)}px`;
+    g.lineWidth = l.taille * 0.25; g.strokeStyle = HALO; g.strokeText(l.nom, 0, 0);
+    g.fillStyle = l.ville ? '#3e463a' : '#2c5f9e'; g.fillText(l.nom, 0, 0); g.restore();
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
@@ -107,7 +111,7 @@ function useEtiquette(code: string, nom: string) {
     const g = c.getContext('2d')!;
     g.textAlign = 'center'; g.lineJoin = 'round';
     g.font = '800 120px "Archivo Variable", sans-serif';
-    g.lineWidth = 22; g.strokeStyle = '#d3dfa6'; g.strokeText(code, 512, 120);
+    g.lineWidth = 22; g.strokeStyle = HALO; g.strokeText(code, 512, 120);
     g.fillStyle = HAIE; g.fillText(code, 512, 120);
     g.font = 'italic 500 72px "Archivo Variable", sans-serif';
     g.lineWidth = 16; g.strokeText(nom, 512, 215); g.fillStyle = ENCRE; g.fillText(nom, 512, 215);
@@ -137,7 +141,7 @@ function Parcelle({ p, actif, setActif }: { p: Projet; actif: boolean; setActif:
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0.2]} scale={0.85}>
         <shapeGeometry args={[forme]} />
-        <meshBasicMaterial color={actif ? '#f2b8b1' : BATI} toneMapped={false} />
+        <meshBasicMaterial color={actif ? '#f0ddd3' : BATI} toneMapped={false} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[p.etiquette?.[0] ?? 0, 0.01, p.etiquette?.[1] ?? 1.75]}>
         <planeGeometry args={[2.8, 0.7]} />

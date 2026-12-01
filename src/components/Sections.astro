@@ -10,12 +10,25 @@ const { creneaux } = Astro.props;
 
 // Section masquée tant qu'aucun témoignage réel n'a été recueilli.
 const temoignages: { texte: string; nom: string; activite: string }[] = [];
+
+// Pictogrammes au trait de « Aussi, sur devis ».
+const icones: Record<string, string> = {
+  mesure: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+  auto: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/>',
+  cloud: '<path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>',
+  local: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+};
+const fleche = '<path d="M5 12h14M13 6l6 6-6 6"/>';
 ---
-<section id="offres" class="champ champ-clair" aria-labelledby="offres-titre">
-  <span class="code lettrage" aria-hidden="true">ZK 01</span>
+<section id="offres" class="champ champ-blanc" aria-labelledby="offres-titre">
   <div class="cadre">
-    <h2 id="offres-titre" class="titre-section">Ce que je construis pour vous</h2>
-    <p class="intro">Trois offres, trois prix de départ affichés. Le prix exact est fixé dans le devis, avant de commencer, et ne bouge plus.</p>
+    <div class="tete">
+      <div>
+        <p class="surtitre">01 — Offres</p>
+        <h2 id="offres-titre" class="titre-section">Ce que je construis pour vous</h2>
+      </div>
+      <p class="intro">Trois offres, trois prix de départ affichés. Le prix exact est fixé dans le devis, avant de commencer, et ne bouge plus.</p>
+    </div>
     <div class="offres">
       {offres.map((o) => (
         <article class="offre" aria-labelledby={`o-${o.id}`}>
@@ -24,24 +37,39 @@ const temoignages: { texte: string; nom: string; activite: string }[] = [];
           <p class="offre-prix"><small>dès</small> {o.prix}</p>
           <p class="offre-delai">Livré en {o.delai}</p>
           <p class="offre-pour">{o.pour}</p>
-          <ul class="arbres">{o.inclus.map((i) => <li>{i}</li>)}</ul>
+          <ul class="puces">{o.inclus.map((i) => <li>{i}</li>)}</ul>
           <p class="offre-arg">{o.argument}</p>
         </article>
       ))}
     </div>
     <div class="maintenance">
-      <p><strong>Maintenance et hébergement : 30 € par mois</strong> (50 € pour une boutique). Mises à jour, sauvegardes, petites corrections. Les 30 jours qui suivent la mise en ligne sont offerts.</p>
+      <p><strong>Maintenance et hébergement : 30 € par mois</strong> <span>(50 € pour une boutique). Mises à jour, sauvegardes, petites corrections. Les 30 jours qui suivent la mise en ligne sont offerts.</span></p>
     </div>
     <div class="aussi">
-      <h3>Aussi, sur devis</h3>
-      <dl>
-        {aussi.map((a) => <div><dt>{a.nom}</dt><dd>{a.texte}</dd></div>)}
-      </dl>
+      <div class="aussi-tete">
+        <div>
+          <p class="surtitre">Aussi, sur devis</p>
+          <h3 id="aussi-titre">Votre besoin ne rentre dans aucune case&nbsp;? Je le construis.</h3>
+          <p>Site, application, outil interne&nbsp;: si votre activité en a besoin, je peux le faire sur mesure. Même méthode, même prix fixe annoncé dans le devis.</p>
+        </div>
+        <a class="bouton-contour" href="/rdv">Décrivez-moi votre besoin
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={fleche}></svg>
+        </a>
+      </div>
+      <ul class="aussi-liste">
+        {aussi.map((a) => (
+          <li class:list={[{ avant: 'avant' in a && a.avant }]}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icones[a.id]}></svg>
+            <h4>{a.nom}</h4>
+            <p>{a.texte}</p>
+          </li>
+        ))}
+      </ul>
     </div>
   </div>
 </section>
 
-<section id="calcul" class="champ champ-bati" aria-labelledby="calcul-titre">
+<section id="calcul" class="champ champ-sauge" aria-labelledby="calcul-titre">
   <div class="cadre">
     <h2 id="calcul-titre" class="titre-section">Combien vous coûtent Booking et Airbnb&nbsp;?</h2>
     <p class="intro">Réglez les curseurs avec vos chiffres. Chaque parcelle est une réservation de l’année.</p>
@@ -49,7 +77,7 @@ const temoignages: { texte: string; nom: string; activite: string }[] = [];
   </div>
 </section>
 
-<section id="demo" class="champ champ-clair" aria-labelledby="demo-titre">
+<section id="demo" class="champ" aria-labelledby="demo-titre">
   <div class="cadre demo-cadre">
     <div class="demo-texte">
       <h2 id="demo-titre" class="titre-section">Essayez, c’est le genre d’outil que je construis</h2>
@@ -60,9 +88,9 @@ const temoignages: { texte: string; nom: string; activite: string }[] = [];
   </div>
 </section>
 
-<section id="projets" class="champ champ-pre" aria-labelledby="projets-titre">
-  <span class="code lettrage" aria-hidden="true">ZK 02</span>
+<section id="projets" class="champ" aria-labelledby="projets-titre">
   <div class="cadre">
+    <p class="surtitre">02 — Projets</p>
     <h2 id="projets-titre" class="titre-section">Déjà construit</h2>
     <div class="projets">
       {projets.map((p, i) => (
@@ -72,15 +100,16 @@ const temoignages: { texte: string; nom: string; activite: string }[] = [];
             <span class="projet-code">{p.code}</span>
           </a>
           <div class="projet-texte">
+            <p class="projet-role">{p.role}</p>
             <h3 id={`p-${p.slug}`}><a href={`/projets/${p.slug}`}>{p.nom}</a></h3>
             <dl>
               <div><dt>Le besoin</dt><dd>{p.probleme}</dd></div>
-              <div><dt>Ce que j’ai construit</dt><dd>{p.solution}</dd></div>
+              <div><dt>Construit</dt><dd>{p.solution}</dd></div>
               <div><dt>Résultat</dt><dd>{p.preuve}</dd></div>
             </dl>
             <p class="projet-liens">
               <a href={`/projets/${p.slug}`}>Lire l’étude de cas</a>
-              {p.lien && <a href={p.lien} rel="noopener" target="_blank">{p.lienTexte}</a>}
+              {p.lien && <a class="externe" href={p.lien} rel="noopener" target="_blank">{p.lienTexte} ↗</a>}
             </p>
           </div>
         </article>
@@ -96,7 +125,7 @@ const temoignages: { texte: string; nom: string; activite: string }[] = [];
 </section>
 
 {temoignages.length > 0 && (
-  <section id="avis" class="champ champ-clair" aria-labelledby="avis-titre">
+  <section id="avis" class="champ champ-blanc" aria-labelledby="avis-titre">
     <div class="cadre">
       <h2 id="avis-titre" class="titre-section">Ils en parlent</h2>
       <div class="avis">
@@ -108,14 +137,14 @@ const temoignages: { texte: string; nom: string; activite: string }[] = [];
   </section>
 )}
 
-<section id="methode" class="champ champ-clair" aria-labelledby="methode-titre">
-  <span class="code lettrage" aria-hidden="true">ZK 03</span>
+<section id="methode" class="champ champ-sauge" aria-labelledby="methode-titre">
   <div class="cadre">
+    <p class="surtitre">03 — Méthode</p>
     <h2 id="methode-titre" class="titre-section">Comment ça se passe</h2>
-    <ol class="route">
+    <ol class="etapes">
       {etapes.map((e, i) => (
-        <li>
-          <span class="borne" aria-hidden="true"><span>{i + 1}</span></span>
+        <li class:list={[{ option: i === etapes.length - 1 }]}>
+          <span class="etape-num">{i === etapes.length - 1 ? 'Option' : `Étape ${i + 1}`}</span>
           <h3>{e.titre}</h3>
           <p>{e.texte}</p>
         </li>
@@ -125,7 +154,7 @@ const temoignages: { texte: string; nom: string; activite: string }[] = [];
   </div>
 </section>
 
-<section id="moi" class="champ champ-pre" aria-labelledby="moi-titre">
+<section id="moi" class="champ champ-blanc" aria-labelledby="moi-titre">
   <div class="cadre moi">
     <div class="portrait" aria-hidden="true"><span>EV</span></div>
     <div>
@@ -137,13 +166,13 @@ const temoignages: { texte: string; nom: string; activite: string }[] = [];
   </div>
 </section>
 
-<section id="faq" class="champ champ-clair" aria-labelledby="faq-titre">
+<section id="faq" class="champ" aria-labelledby="faq-titre">
   <div class="cadre cadre-etroit">
     <h2 id="faq-titre" class="titre-section">Vos questions</h2>
     <div class="faq">
       {faq.map((f) => (
         <details>
-          <summary>{f.q}<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
+          <summary>{f.q}<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
           <p>{f.r}</p>
         </details>
       ))}
@@ -151,9 +180,10 @@ const temoignages: { texte: string; nom: string; activite: string }[] = [];
   </div>
 </section>
 
-<section id="contact" class="champ champ-haie" aria-labelledby="contact-titre">
+<section id="contact" class="champ champ-encre" aria-labelledby="contact-titre">
   <div class="cadre contact">
     <div>
+      <p class="surtitre">Contact</p>
       <h2 id="contact-titre" class="titre-section">Parlons de votre projet.</h2>
       <p class="intro">Un appel de 30 minutes, gratuit, par téléphone ou en visio. Vous repartez avec un avis clair, même si vous ne travaillez pas avec moi.</p>
       <p class="contact-mail">Ou écrivez-moi&nbsp;: <a href={`mailto:${contact.email}`}>{contact.email}</a></p>
@@ -172,189 +202,193 @@ const temoignages: { texte: string; nom: string; activite: string }[] = [];
 <Pied />
 
 <style>
-  .champ { position: relative; padding: clamp(4.5rem, 8vw, 7.5rem) clamp(1.25rem, 3.4vw, 3rem); }
-  .champ::before {
-    content: ''; position: absolute; left: 0; right: 0; top: -20px; height: 40px; z-index: 1;
-    background: url('/haie.svg') repeat-x 0 0 / 200px 40px;
-  }
-  .champ-clair { background: var(--pre-clair); }
-  .champ-pre { background: var(--pre); }
-  .champ-bati { background: var(--bati); }
-  .champ-haie { background: var(--haie); color: var(--papier); }
-  .champ-haie::before { filter: brightness(.6); }
-  .code {
-    position: absolute; top: 1.6rem; right: clamp(1.25rem, 3.4vw, 3rem); z-index: 2;
-    font-weight: 800; font-size: 1rem; letter-spacing: .08em; color: var(--haie);
-    font-variant-numeric: tabular-nums;
-  }
+  .champ { position: relative; padding: clamp(4.5rem, 8vw, 6.5rem) clamp(1.25rem, 3.4vw, 3rem); border-top: 1px solid var(--ligne); }
+  .champ-blanc { background: var(--blanc); }
+  .champ-sauge { background: var(--sauge); }
+  .champ-encre { background: var(--encre); color: var(--papier); border-top-color: var(--encre); }
   .cadre { max-width: 76rem; margin: 0 auto; }
   .cadre-etroit { max-width: 52rem; }
   .titre-section {
-    margin: 0; font-weight: 850; font-variation-settings: 'wdth' 92; letter-spacing: -.02em;
-    font-size: clamp(2.3rem, 1.4rem + 3.4vw, 4.2rem); line-height: .98; text-wrap: balance; max-width: 18ch;
+    margin: 1rem 0 0; font-weight: 720; font-variation-settings: 'wdth' 88; letter-spacing: -.03em;
+    font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.5rem); line-height: 1; text-wrap: balance; max-width: 20ch;
   }
-  .intro { font-size: clamp(1.15rem, 1rem + .4vw, 1.35rem); max-width: 50ch; margin: 1.1rem 0 0; line-height: 1.45; }
+  .titre-section:first-child { margin-top: 0; }
+  .intro { font-size: clamp(1.1rem, 1rem + .3vw, 1.25rem); max-width: 50ch; margin: 1.1rem 0 0; line-height: 1.5; color: #353b31; }
+  .tete { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem 4rem; }
+  .tete > div { flex: 1 1 30rem; }
+  .tete .intro { flex: 0 1 25rem; margin: 0; color: var(--encre-2); font-size: 1.05rem; }
 
-  /* Offres : trois parcelles séparées par des haies, jamais des cartes. */
-  .offres { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 3.5rem; }
-  .offre { position: relative; padding: 0 2.2rem 0 0; }
-  .offre + .offre { padding-left: 2.6rem; }
-  .offre + .offre::before {
-    content: ''; position: absolute; left: -20px; top: -1rem; bottom: -1rem; width: 40px;
-    background: url('/haie-v.svg') repeat-y 0 0 / 40px 200px;
-  }
-  .pastille { display: block; width: 2.4rem; height: 1.4rem; border: 2px solid var(--encre); }
-  .pastille.t-pre { background: var(--pre); box-shadow: inset 0 0 0 4px var(--pre), inset 0 0 0 6px var(--haie); }
-  .pastille.t-bati { background: var(--bati); }
-  .pastille.t-route { background: var(--route); }
-  .offre h3 { margin: 1rem 0 0; font-size: 1.5rem; line-height: 1.15; font-weight: 750; }
-  .offre-prix { margin: .5rem 0 0; font-size: clamp(2.4rem, 1.8rem + 1.6vw, 3.2rem); font-weight: 850; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-  .offre-prix small { font-size: 1.1rem; font-weight: 500; letter-spacing: 0; }
-  .offre-delai { margin: .4rem 0 0; font-weight: 700; color: var(--haie); }
-  .offre-pour { margin: 1rem 0 0; }
-  .arbres { list-style: none; padding: 0; margin: 1.1rem 0 0; }
-  .arbres li { position: relative; padding: .3rem 0 .3rem 1.5rem; }
-  .arbres li::before { content: ''; position: absolute; left: .15rem; top: .72rem; width: .7rem; height: .7rem; border-radius: 50%; background: var(--haie); }
-  .offre-arg { margin: 1.2rem 0 0; padding-top: .9rem; border-top: 2px solid var(--encre); font-style: italic; color: var(--haie); font-weight: 500; }
-  .maintenance { margin-top: 3.5rem; padding: 1.2rem 1.4rem; background: var(--papier); border: 2px solid var(--encre); max-width: 60rem; }
-  .maintenance p { margin: 0; }
-  .aussi { margin-top: 3rem; }
-  .aussi h3 { margin: 0 0 1rem; font-size: 1.3rem; }
-  .aussi dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin: 0; }
-  .aussi dt { font-weight: 750; }
-  .aussi dd { margin: .3rem 0 0; }
+  /* Offres : trois colonnes séparées par un trait fin, jamais des cartes. */
+  .offres { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 3.5rem; border-top: 1px solid var(--encre); }
+  .offre { padding: 2rem 2rem .5rem 0; }
+  .offre + .offre { padding-left: 2rem; border-left: 1px solid var(--ligne); }
+  .offre:last-child { padding-right: 0; }
+  .pastille { display: block; width: 2rem; height: 1.25rem; }
+  .pastille.t-pre { background: var(--teinte-vitrine); box-shadow: inset 0 0 0 1px var(--haie); }
+  .pastille.t-bati { background: var(--teinte-resa); box-shadow: inset 0 0 0 1px #8c6f62; }
+  .pastille.t-route { background: var(--teinte-boutique); box-shadow: inset 0 0 0 1px var(--route-fonce); }
+  .offre h3 { margin: 1.25rem 0 0; font-size: 1.375rem; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
+  .offre-prix { margin: .6rem 0 0; font-size: clamp(2.3rem, 1.8rem + 1.2vw, 2.75rem); font-weight: 720; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.03em; font-variation-settings: 'wdth' 90; }
+  .offre-prix small { font-size: 1rem; font-weight: 450; letter-spacing: 0; color: var(--encre-2); }
+  .offre-delai { margin: .6rem 0 0; font-weight: 650; font-size: .9rem; color: var(--haie); }
+  .offre-pour { margin: 1.25rem 0 0; color: #353b31; }
+  .puces { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .6rem; font-size: 1rem; }
+  .puces li { position: relative; padding-left: 1.2rem; }
+  .puces li::before { content: ''; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; background: var(--haie); }
+  .offre-arg { margin: 1.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--ligne); font-style: italic; color: var(--haie); font-weight: 500; font-size: .95rem; }
+  .maintenance { margin-top: 3.5rem; padding: 1.3rem 1.6rem; background: var(--papier); border: 1px solid var(--ligne); }
+  .maintenance p { margin: 0; font-size: 1rem; }
+  .maintenance strong { font-weight: 700; }
+  .maintenance span { color: var(--encre-2); }
+
+  /* Aussi, sur devis : la porte d'entrée pour tout le reste. */
+  .aussi { margin-top: 4.5rem; padding: clamp(1.5rem, 3vw, 2.5rem); background: var(--sauge); border: 1px solid var(--ligne); }
+  .aussi-tete { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem 3rem; }
+  .aussi-tete > div { flex: 1 1 30rem; }
+  .aussi-tete h3 { margin: .75rem 0 0; font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.05; font-weight: 720; letter-spacing: -.025em; font-variation-settings: 'wdth' 88; max-width: 24ch; }
+  .aussi-tete p:not(.surtitre) { margin: .9rem 0 0; max-width: 40em; color: #353b31; }
+  .aussi-tete .bouton-contour { flex: none; }
+  .aussi-liste { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .aussi-liste li { padding: 1.5rem; border: 1px solid var(--ligne); }
+  .aussi-liste li.avant { background: var(--blanc); border-color: var(--encre); }
+  .aussi-liste svg { color: var(--haie); }
+  .aussi-liste h4 { margin: 1rem 0 0; font-size: 1.125rem; font-weight: 700; }
+  .aussi-liste p { margin: .5rem 0 0; font-size: .95rem; color: var(--encre-2); }
 
   /* Calculateur */
   #calcul :global(.calc) { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 4.5rem); margin-top: 3rem; }
   #calcul :global(.calc-champs label) { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-weight: 600; margin-top: 1.4rem; }
   #calcul :global(.calc-champs label:first-child) { margin-top: 0; }
-  #calcul :global(.calc-champs output) { font-weight: 850; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+  #calcul :global(.calc-champs output) { font-weight: 720; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
   #calcul :global(input[type='range']) { width: 100%; margin: .6rem 0 0; accent-color: var(--encre); height: 2rem; cursor: pointer; }
-  #calcul :global(.calc-note) { font-size: .95rem; margin: 1.2rem 0 0; max-width: 52ch; }
+  #calcul :global(.calc-note) { font-size: .95rem; margin: 1.2rem 0 0; max-width: 52ch; color: var(--encre-2); }
   #calcul :global(.calc-perte) { margin: 0; display: flex; flex-direction: column; }
-  #calcul :global(.calc-perte strong) { font-size: clamp(3.2rem, 2rem + 4vw, 5.5rem); font-weight: 850; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin: .3rem 0; }
-  #calcul :global(.calc-champ) { display: grid; grid-template-columns: repeat(auto-fill, minmax(1.9rem, 1fr)); gap: 5px; margin-top: 1.6rem; padding: 10px; background: var(--haie); }
+  #calcul :global(.calc-perte strong) { font-size: clamp(3rem, 2rem + 3.4vw, 4.75rem); font-weight: 720; line-height: 1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; margin: .3rem 0; font-variation-settings: 'wdth' 90; }
+  #calcul :global(.calc-champ) { display: grid; grid-template-columns: repeat(auto-fill, minmax(1.9rem, 1fr)); gap: 4px; margin-top: 1.6rem; padding: 10px; background: var(--haie); }
   #calcul :global(.p) { display: block; aspect-ratio: 1.3; transition: background .4s cubic-bezier(.16, 1, .3, 1); }
   #calcul :global(.p-outil) { background: var(--route); }
   #calcul :global(.p-poche) { background: var(--pre); }
   #calcul :global(.calc-legende) { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .4rem; }
   #calcul :global(.calc-legende li) { display: flex; align-items: center; gap: .6rem; }
-  #calcul :global(.calc-legende .p) { width: 1.6rem; flex: none; border: 2px solid var(--encre); }
-  #calcul :global(.calc-bilan) { font-size: 1.25rem; margin: 1.4rem 0 0; }
-  #calcul :global(.calc-bilan strong) { font-weight: 850; }
+  #calcul :global(.calc-legende .p) { width: 1.6rem; flex: none; box-shadow: inset 0 0 0 1px rgb(26 31 22 / .35); }
+  #calcul :global(.calc-bilan) { font-size: 1.2rem; margin: 1.4rem 0 0; }
+  #calcul :global(.calc-bilan strong) { font-weight: 750; }
 
   /* Démo de réservation */
   .demo-cadre { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
   .mention { margin-top: 1.2rem; font-size: .95rem; font-style: italic; color: var(--haie); }
-  #demo :global(.demo) { display: grid; grid-template-columns: 1.15fr 1fr; background: var(--papier); border: 2px solid var(--encre); box-shadow: 0 18px 36px -20px rgb(26 31 22 / .5); }
-  #demo :global(.demo-cal) { padding: 1.3rem; border-right: 2px solid var(--encre); }
-  #demo :global(.demo-entete) { display: flex; justify-content: space-between; align-items: center; text-transform: capitalize; font-size: 1.15rem; }
-  #demo :global(.demo-entete button) { width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border: 2px solid var(--encre); background: var(--pre-clair); color: var(--encre); cursor: pointer; }
+  #demo :global(.demo) { display: grid; grid-template-columns: 1.15fr 1fr; background: var(--blanc); border: 1px solid #cdd0c4; box-shadow: var(--ombre); }
+  #demo :global(.demo-cal) { padding: 1.3rem; border-right: 1px solid var(--ligne); }
+  #demo :global(.demo-entete) { display: flex; justify-content: space-between; align-items: center; text-transform: capitalize; font-size: 1.1rem; font-weight: 650; }
+  #demo :global(.demo-entete button) { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 1px solid var(--ligne-forte); background: var(--blanc); color: var(--encre); cursor: pointer; }
+  #demo :global(.demo-entete button:hover:not(:disabled)) { background: var(--pre-clair); }
   #demo :global(.demo-entete button:disabled) { opacity: .35; cursor: default; }
   #demo :global(.demo-grille) { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-top: 1rem; }
-  #demo :global(.demo-jour-nom) { text-align: center; font-size: .8rem; font-weight: 700; text-transform: uppercase; padding-bottom: .3rem; }
+  #demo :global(.demo-jour-nom) { text-align: center; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--encre-2); padding-bottom: .3rem; }
   #demo :global(.jour) { aspect-ratio: 1; border: 0; background: var(--pre-clair); font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; color: var(--encre); min-height: 2.6rem; }
   #demo :global(.jour:hover:not(:disabled)) { background: var(--pre); }
-  #demo :global(.jour.pris) { background: repeating-linear-gradient(135deg, #d9d9cf 0 4px, #c7c8bd 4px 6px); color: #5d6157; text-decoration: line-through; cursor: not-allowed; }
+  #demo :global(.jour.pris) { background: repeating-linear-gradient(135deg, #e4e4dc 0 4px, #d6d7ce 4px 6px); color: #5d6157; text-decoration: line-through; cursor: not-allowed; }
   #demo :global(.jour.dans) { background: var(--bati); }
-  #demo :global(.jour.bord) { background: var(--route); font-weight: 850; }
-  #demo :global(.demo-aide) { margin: .9rem 0 0; font-size: .95rem; }
+  #demo :global(.jour.bord) { background: var(--route); font-weight: 750; }
+  #demo :global(.demo-aide) { margin: .9rem 0 0; font-size: .95rem; color: var(--encre-2); }
   #demo :global(.demo-recap) { padding: 1.3rem; display: flex; flex-direction: column; }
-  #demo :global(.demo-nom) { margin: 0; font-weight: 750; font-size: 1.15rem; }
-  #demo :global(.demo-nom small) { font-weight: 500; font-size: .95rem; }
+  #demo :global(.demo-nom) { margin: 0; font-weight: 700; font-size: 1.1rem; }
+  #demo :global(.demo-nom small) { font-weight: 450; font-size: .95rem; color: var(--encre-2); }
   #demo :global(dl) { margin: 1rem 0 0; }
-  #demo :global(dl div) { display: flex; justify-content: space-between; padding: .45rem 0; border-bottom: 1px dashed rgb(26 31 22 / .45); font-variant-numeric: tabular-nums; }
-  #demo :global(dl .total) { font-weight: 850; font-size: 1.2rem; border-bottom: 2px solid var(--encre); }
+  #demo :global(dl div) { display: flex; justify-content: space-between; padding: .5rem 0; border-bottom: 1px solid var(--ligne); font-variant-numeric: tabular-nums; }
+  #demo :global(dl .total) { font-weight: 750; font-size: 1.15rem; border-bottom: 1px solid var(--encre); }
   #demo :global(dd) { margin: 0; }
   #demo :global(.demo-erreur) { color: #a32a12; font-weight: 600; font-size: .95rem; margin: .8rem 0 0; }
-  #demo :global(.demo-payer) { margin-top: auto; padding: .9rem; border: 2px solid var(--encre); background: var(--route); font: inherit; font-weight: 800; cursor: pointer; color: var(--encre); }
-  #demo :global(.demo-payer:disabled) { background: #d9d9cf; color: #5d6157; cursor: not-allowed; }
-  #demo :global(.demo-ok) { margin: .8rem 0 0; font-size: .95rem; padding: .7rem .8rem; background: var(--pre-clair); border: 2px solid var(--haie); }
+  #demo :global(.demo-payer) { margin-top: auto; min-height: 3.25rem; padding: .9rem; border: 1px solid var(--encre); background: var(--encre); font: inherit; font-weight: 650; cursor: pointer; color: var(--papier); }
+  #demo :global(.demo-payer:hover:not(:disabled)) { background: var(--haie); border-color: var(--haie); }
+  #demo :global(.demo-payer:disabled) { background: #e4e4dc; border-color: #e4e4dc; color: #5d6157; cursor: not-allowed; }
+  #demo :global(.demo-ok) { margin: .8rem 0 0; font-size: .95rem; padding: .7rem .8rem; background: var(--pre-clair); border: 1px solid var(--haie); }
 
   /* Projets */
-  .projets { display: grid; gap: clamp(3.5rem, 7vw, 6rem); margin-top: 3.5rem; }
-  .projet { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .projets { display: grid; gap: clamp(4rem, 8vw, 7rem); margin-top: 3.5rem; }
+  .projet { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
   .projet.inverse .projet-image { order: 2; }
-  .projet-image { position: relative; display: block; border: 2px solid var(--encre); box-shadow: 0 22px 40px -22px rgb(26 31 22 / .6); transition: transform .4s cubic-bezier(.16, 1, .3, 1); }
-  .projet-image:hover { transform: translateY(-4px) rotate(-.4deg); }
-  .projet-code { position: absolute; left: .8rem; bottom: -1rem; background: var(--bati); border: 2px solid var(--encre); padding: .15rem .5rem; font-weight: 800; letter-spacing: .06em; font-size: .9rem; }
-  .projet h3 { margin: .3rem 0 0; font-size: clamp(2rem, 1.5rem + 1.6vw, 2.8rem); font-weight: 850; letter-spacing: -.02em; line-height: 1; }
+  .projet-image { position: relative; display: block; border: 1px solid #cdd0c4; box-shadow: var(--ombre); transition: transform .4s cubic-bezier(.16, 1, .3, 1); }
+  .projet-image:hover { transform: translateY(-4px); }
+  .projet-code { position: absolute; left: -1px; bottom: -.9rem; background: var(--bati); border: 1px solid #8c6f62; padding: .2rem .6rem; font-weight: 700; letter-spacing: .08em; font-size: .75rem; }
+  .projet-role { margin: 0; font-size: .85rem; font-weight: 650; color: var(--encre-2); }
+  .projet h3 { margin: .4rem 0 0; font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.4rem); font-weight: 720; letter-spacing: -.025em; line-height: 1.05; }
   .projet h3 a { text-decoration: none; }
   .projet h3 a:hover { text-decoration: underline; }
-  .projet dl { margin: 1.3rem 0 0; display: grid; gap: .9rem; }
-  .projet dt { font-weight: 750; font-size: .95rem; }
-  .projet dd { margin: .15rem 0 0; }
-  .projet-liens { display: flex; flex-wrap: wrap; gap: 1.4rem; margin: 1.4rem 0 0; font-weight: 700; }
-  .projet-liens a:first-child { color: var(--encre); }
-  .projet-liens a + a { color: var(--encre); }
-  .lab { margin-top: clamp(4rem, 7vw, 6rem); padding-top: 2.4rem; position: relative; }
-  .lab::before { content: ''; position: absolute; left: 0; right: 0; top: -20px; height: 40px; background: url('/haie.svg') repeat-x 0 0 / 200px 40px; }
-  .lab h3 { margin: 0; font-size: 1.3rem; }
+  .projet dl { margin: 1.75rem 0 0; display: grid; gap: 1.1rem; font-size: 1rem; }
+  .projet dl div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--ligne); }
+  .projet dt { font-weight: 700; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--encre-2); padding-top: .15rem; }
+  .projet dd { margin: 0; }
+  .projet-liens { display: flex; flex-wrap: wrap; gap: 1.6rem; margin: 1.75rem 0 0; font-weight: 650; font-size: 1rem; }
+  .projet-liens .externe { color: var(--haie); }
+  .lab { margin-top: clamp(4.5rem, 8vw, 6.5rem); padding-top: 2.4rem; border-top: 1px solid var(--ligne); }
+  .lab h3 { margin: 0; font-size: 1.2rem; font-weight: 700; }
   .lab ul { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
-  .lab a { font-weight: 750; color: var(--encre); }
-  .lab span { display: block; font-size: .95rem; margin-top: .2rem; }
+  .lab a { font-weight: 700; color: var(--encre); }
+  .lab span { display: block; font-size: .95rem; margin-top: .2rem; color: var(--encre-2); }
 
-  /* Méthode : une route et ses bornes. */
-  .route { list-style: none; padding: 0; margin: 3.5rem 0 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.6rem; position: relative; }
-  .route::before { content: ''; position: absolute; left: 0; right: 0; top: 1.55rem; height: 10px; background: var(--route); border-block: 3px solid var(--papier); }
-  .route li { position: relative; }
-  .borne { position: relative; display: grid; place-items: center; width: 2.6rem; height: 3.4rem; background: var(--papier); border: 2px solid var(--encre); border-radius: 1.3rem 1.3rem 2px 2px; overflow: hidden; }
-  .borne::before { content: ''; position: absolute; inset: 0 0 auto; height: 1.15rem; background: var(--route); border-bottom: 2px solid var(--encre); }
-  .borne span { position: relative; margin-top: 1.1rem; font-weight: 850; font-size: 1.1rem; }
-  .route h3 { margin: 1rem 0 0; font-size: 1.2rem; line-height: 1.2; }
-  .route p { margin: .5rem 0 0; }
-  .paiement { margin: 2.8rem 0 0; font-weight: 700; font-size: 1.15rem; }
+  /* Méthode : des étapes sur un tracé orange, l'option en pointillé. */
+  .etapes { list-style: none; padding: 0; margin: 3.5rem 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2rem; }
+  .etapes li { border-top: 2px solid var(--route); padding-top: 1.25rem; }
+  .etapes li.option { border-top-style: dashed; border-top-color: #b9bcae; }
+  .etape-num { font-size: .8rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--route-fonce); font-variant-numeric: tabular-nums; }
+  .option .etape-num { color: var(--encre-2); }
+  .etapes h3 { margin: .6rem 0 0; font-size: 1.15rem; line-height: 1.25; font-weight: 700; }
+  .etapes p { margin: .6rem 0 0; font-size: .95rem; color: var(--encre-2); }
+  .paiement { margin: 3rem 0 0; font-size: 1rem; color: var(--encre-2); }
 
   /* Qui je suis */
   .moi { display: grid; grid-template-columns: minmax(12rem, 20rem) 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
   .moi p { max-width: 58ch; }
-  .portrait { aspect-ratio: 4 / 5; background: var(--pre-clair); border: 2px solid var(--encre); display: grid; place-items: center; box-shadow: 0 22px 40px -22px rgb(26 31 22 / .6); }
-  .portrait span { font-size: 4rem; font-weight: 850; color: var(--haie); }
+  .portrait { aspect-ratio: 4 / 5; background: var(--pre-clair); border: 1px solid var(--ligne); display: grid; place-items: center; box-shadow: var(--ombre); }
+  .portrait span { font-size: 4rem; font-weight: 720; color: var(--haie); }
 
   /* FAQ */
-  .faq { margin-top: 2.5rem; border-top: 2px solid var(--encre); }
-  .faq details { border-bottom: 2px solid var(--encre); }
-  .faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 0; font-weight: 750; font-size: 1.2rem; cursor: pointer; }
+  .faq { margin-top: 2.5rem; border-top: 1px solid var(--encre); }
+  .faq details { border-bottom: 1px solid var(--ligne); }
+  .faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.2rem 0; font-weight: 650; font-size: 1.15rem; cursor: pointer; }
   .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:hover { color: var(--haie); }
   .faq summary svg { flex: none; transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
   .faq details[open] summary svg { transform: rotate(180deg); }
-  .faq details p { margin: 0 0 1.3rem; max-width: 62ch; }
+  .faq details p { margin: 0 0 1.3rem; max-width: 62ch; color: #353b31; }
 
-  /* Contact */
-  .contact { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: end; }
-  .contact .titre-section { font-size: clamp(2.8rem, 1.6rem + 4.4vw, 5.6rem); }
-  .contact-mail a { color: var(--pre); font-weight: 700; }
-  .contact-creneaux { background: var(--papier); color: var(--encre); border: 2px solid var(--encre); padding: 1.3rem 1.4rem; }
-  .contact-creneaux .creneaux-titre { margin: 0 0 .6rem; font-weight: 750; }
-  .contact-creneaux ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; }
-  .contact-creneaux li a { display: block; padding: .55rem .3rem; text-align: center; border: 2px solid var(--encre); background: var(--pre-clair); font-weight: 700; font-size: .9rem; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .contact-creneaux li a:hover { background: var(--route); }
-  .contact-creneaux .rdv { display: block; margin-top: .8rem; padding: .85rem; text-align: center; background: var(--route); border: 2px solid var(--encre); font-weight: 800; font-size: 1.1rem; text-decoration: none; }
-  .contact-creneaux .rdv:hover { background: var(--route-clair); }
-  .contact-creneaux .rappel { display: block; margin-top: .7rem; color: var(--eau); font-weight: 650; }
-
+  /* Contact : fond encre, le seul aplat sombre de la page. */
+  .contact { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .champ-encre .surtitre { color: #b9c7a8; }
+  .contact .titre-section { font-size: clamp(2.6rem, 1.6rem + 3.4vw, 4.25rem); }
+  .contact .intro { color: #d5d9ce; }
+  .contact-mail { color: #d5d9ce; margin-top: 1.75rem; font-size: 1rem; }
+  .contact-mail a { color: var(--papier); font-weight: 650; }
+  .contact-creneaux { border: 1px solid #3a4236; padding: 1.75rem; }
+  .contact-creneaux .creneaux-titre { margin: 0 0 1rem; font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #b9c7a8; }
+  .contact-creneaux ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+  .contact-creneaux li a { display: block; padding: .75rem .3rem; text-align: center; border: 1px solid #7d8677; color: var(--papier); font-weight: 650; font-size: .9rem; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; transition: background .15s, color .15s; }
+  .contact-creneaux li a:hover { background: var(--papier); color: var(--encre); }
+  .contact-creneaux .rdv { display: flex; justify-content: center; align-items: center; min-height: 3.25rem; margin-top: 1rem; padding: .9rem; background: var(--papier); color: var(--encre); font-weight: 700; font-size: 1.05rem; text-decoration: none; transition: background .15s; }
+  .contact-creneaux .rdv:hover { background: var(--pre); }
+  .contact-creneaux .rappel { display: block; margin-top: .9rem; text-align: center; color: #d5d9ce; font-weight: 550; font-size: .95rem; }
 
   @media (max-width: 1000px) {
-    .offres, .aussi dl { grid-template-columns: 1fr; }
-    .offre, .offre + .offre { padding: 0; }
-    .offre + .offre { margin-top: 3rem; padding-top: 2.6rem; }
-    .offre + .offre::before { left: 0; right: 0; top: -20px; bottom: auto; width: auto; height: 40px; background: url('/haie.svg') repeat-x 0 0 / 200px 40px; }
+    .offres, .aussi-liste { grid-template-columns: 1fr; }
+    .offre, .offre + .offre { padding: 2rem 0 .5rem; border-left: 0; }
+    .offre + .offre { border-top: 1px solid var(--ligne); margin-top: 1.5rem; }
     #calcul :global(.calc), .demo-cadre, .projet, .contact, .moi { grid-template-columns: 1fr; }
     .projet.inverse .projet-image { order: 0; }
     .lab ul { grid-template-columns: 1fr 1fr; }
-    .route { grid-template-columns: 1fr; gap: 1.8rem; padding-left: 3.6rem; }
-    .route::before { left: 1.15rem; right: auto; top: 0; bottom: 0; width: 10px; height: auto; border-block: 0; border-inline: 3px solid var(--papier); }
-    .borne { position: absolute; left: -3.6rem; top: 0; }
-    .route h3 { margin-top: .2rem; }
+    .etapes { grid-template-columns: 1fr; gap: 1.75rem; }
+    .etapes li { border-top: 0; border-left: 2px solid var(--route); padding: 0 0 0 1.25rem; }
+    .etapes li.option { border-left-style: dashed; border-left-color: #b9bcae; }
     .moi .portrait { max-width: 14rem; }
   }
   @media (max-width: 560px) {
     #demo :global(.demo) { grid-template-columns: 1fr; }
-    #demo :global(.demo-cal) { border-right: 0; border-bottom: 2px solid var(--encre); }
+    #demo :global(.demo-cal) { border-right: 0; border-bottom: 1px solid var(--ligne); }
+    .projet dl div { grid-template-columns: 1fr; gap: .3rem; }
     .contact-creneaux ul { grid-template-columns: 1fr; }
     .lab ul { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .projet-image, .faq summary svg, #calcul :global(.p) { transition: none; }
+    .projet-image, .faq summary svg, #calcul :global(.p), .contact-creneaux li a, .contact-creneaux .rdv { transition: none; }
   }
 </style>

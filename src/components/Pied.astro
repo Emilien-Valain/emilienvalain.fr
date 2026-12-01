@@ -15,10 +15,12 @@ import { contact } from '../data/site';
 
 <style>
   .cadre { max-width: 76rem; margin: 0 auto; }
-  .pied { background: var(--encre); color: var(--papier); padding: 2.5rem clamp(1.25rem, 3.4vw, 3rem) 6rem; font-size: .95rem; }
+  .pied { background: var(--encre); color: #a9b0a2; border-top: 1px solid #2e352b; padding: 2.5rem clamp(1.25rem, 3.4vw, 3rem) 6rem; font-size: .95rem; }
   .pied-grille { display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
   .pied p { margin: 0; line-height: 1.6; }
   .pied ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
-  .pied a { color: var(--pre); }
+  .pied strong { color: var(--papier); font-weight: 650; }
+  .pied a { color: #d5d9ce; }
+  .pied a:hover { color: var(--papier); }
   @media (min-width: 901px) { .pied { padding-bottom: 2.5rem; } }
 </style>

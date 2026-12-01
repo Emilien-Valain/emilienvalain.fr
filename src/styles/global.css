@@ -2,35 +2,68 @@
 @import '@fontsource-variable/archivo/wdth-italic.css';
 
 :root {
-  --pre: #b9d08a;        /* prairie */
-  --pre-clair: #c6d9a0;
-  --haie: #2f5a2c;
-  --route: #e2702a;
-  --route-clair: #f39a5c; /* survol des boutons : texte encre lisible */
-  --eau: #2f6db8;
-  --bati: #e9a6a0;
-  --encre: #1a1f16;
-  --papier: #f6f7f0;
+  /* Fonds : papier neutre, la carte en tons de sauge. */
+  --papier: #f7f7f2;      /* fond de page */
+  --blanc: #ffffff;       /* sections claires, panneaux */
+  --sauge: #eceee5;       /* sections alternées */
+  --pre: #e3e7d8;         /* sol de la carte */
+  --pre-clair: #f2f3ec;   /* repos des créneaux, jours, petits contrôles */
+  /* Encres */
+  --encre: #1a1f16;       /* texte, boutons principaux */
+  --encre-2: #4b5246;     /* texte secondaire (7:1 sur papier) */
+  --haie: #2f4a2e;        /* codes, annotations, puces */
+  --eau: #2c5f9e;         /* liens sur papier ou blanc */
+  /* Repères */
+  --route: #d9692e;       /* repères, choix sélectionné (texte encre : 4,7:1) */
+  --route-fonce: #b4552a;
+  --bati: #e8d3c8;        /* parcelles bâties, étiquettes projets */
+  /* Teintes de légende */
+  --teinte-vitrine: #dde3cf;
+  --teinte-resa: #e8d3c8;
+  --teinte-boutique: #f1cdb2;
+  /* Traits */
+  --ligne: #dcddd4;       /* séparateurs, cadres */
+  --ligne-forte: #8a9083; /* bord des champs et contrôles (3:1 minimum) */
   --f: 'Archivo Variable', 'Archivo', sans-serif;
   --pas: clamp(1rem, .6rem + 1.4vw, 2rem);
+  --ombre: 0 30px 60px -36px rgb(26 31 22 / .5);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-body { margin: 0; font-family: var(--f); font-size: 1.125rem; line-height: 1.5; color: var(--encre); background: var(--pre); font-variation-settings: 'wdth' 100; }
-::selection { background: var(--route); color: var(--encre); }
+body { margin: 0; font-family: var(--f); font-size: 1.125rem; line-height: 1.55; color: var(--encre); background: var(--papier); font-variation-settings: 'wdth' 100; }
+::selection { background: var(--bati); color: var(--encre); }
 :focus-visible { outline: 3px solid var(--eau); outline-offset: 3px; }
-a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 2px; }
+a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1.5px; }
 img { max-width: 100%; display: block; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-html { scrollbar-color: var(--haie) var(--pre-clair); }
+html { scrollbar-color: var(--ligne-forte) var(--papier); }
+
+/* Surtitre de section : « 01 — Offres ». */
+.surtitre {
+  margin: 0; font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--haie); font-variation-settings: 'wdth' 112;
+}
+
+/* Boutons : encre pleine pour l'action principale, contour pour la secondaire. */
+.bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: .7rem; min-height: 3.25rem;
+  padding: .9rem 1.5rem; background: var(--encre); color: var(--papier); border: 1px solid var(--encre);
+  font: inherit; font-weight: 650; font-size: 1.05rem; text-decoration: none; cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.bouton:hover { background: var(--haie); border-color: var(--haie); color: var(--papier); }
+.bouton-contour {
+  display: inline-flex; align-items: center; justify-content: center; gap: .7rem; min-height: 3rem;
+  padding: .8rem 1.25rem; background: transparent; color: var(--encre); border: 1px solid var(--encre);
+  font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; transition: background .15s;
+}
+.bouton-contour:hover { background: var(--encre); color: var(--papier); }
+@media (prefers-reduced-motion: reduce) { .bouton, .bouton-contour { transition: none; } }
 
 /* Pages de texte (mentions légales, confidentialité). */
-.texte-legal { background: var(--pre-clair); padding: clamp(3.5rem, 6vw, 5rem) clamp(1.25rem, 3.4vw, 3rem) clamp(4rem, 7vw, 6rem); }
+.texte-legal { background: var(--papier); padding: clamp(3.5rem, 6vw, 5rem) clamp(1.25rem, 3.4vw, 3rem) clamp(4rem, 7vw, 6rem); }
 .texte-legal > * { max-width: 46rem; margin-inline: auto; }
-.texte-legal h1 { font-weight: 850; font-variation-settings: 'wdth' 92; letter-spacing: -.02em; font-size: clamp(2.4rem, 1.6rem + 3vw, 4rem); line-height: 1; margin-top: 0; }
-.texte-legal h2 { font-size: 1.35rem; margin-top: 2.2rem; }
+.texte-legal h1 { font-weight: 720; font-variation-settings: 'wdth' 88; letter-spacing: -.03em; font-size: clamp(2.4rem, 1.6rem + 3vw, 3.6rem); line-height: 1; margin-top: 0; }
+.texte-legal h2 { font-size: 1.3rem; font-weight: 700; margin-top: 2.2rem; }
 .texte-legal a { color: var(--encre); font-weight: 650; }
 .texte-legal li { margin-bottom: .6rem; }
-
-/* Lettrage de carte : défonce nette autour des lettres, comme les toponymes IGN (pas de lueur floue). */
-.lettrage { -webkit-text-stroke: var(--trait, 4px) var(--defonce, #d9e6b8); paint-order: stroke fill; }

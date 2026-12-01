@@ -10,7 +10,7 @@ for (let y = -60; y < H + 60; y += 130) for (let x = -60; x < W + 60; x += 160)
   pts.push([x + (rnd() - .5) * 120, y + (rnd() - .5) * 100]);
 const vor = Delaunay.from(pts).voronoi([-80, -80, W + 80, H + 80]);
 
-const fields = ['#b9d08a', '#a9c47a', '#c6da9c', '#b2cb82', '#bdd391', '#d3dfa6'];
+const fields = ['#e3e7d8', '#dfe3d3', '#e6e9dc', '#dde2d0', '#e8ebe0', '#eceee4'];
 const shrink = (poly, k = .93) => {
   const cx = poly.reduce((a, p) => a + p[0], 0) / poly.length, cy = poly.reduce((a, p) => a + p[1], 0) / poly.length;
   return poly.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]);
@@ -43,11 +43,11 @@ for (let e = 0; e < halfedges.length; e++) {
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin slice">
 <g>${parcels}</g>
-<g fill="none" stroke="#2f5a2c" stroke-width="3" stroke-linecap="round">${hedges}</g>
-<g fill="#2f5a2c">${trees}</g>
-<path d="M-20 820 C220 760 380 880 640 830 S1040 700 1260 770 S1520 860 1640 820" fill="none" stroke="#2f6db8" stroke-width="12" stroke-linecap="round"/>
-<g fill="none" stroke-linecap="round"><path d="M980 -20 C940 220 1010 420 930 620 S880 900 920 1020 S960 1600 900 2020" stroke="#f6f7f0" stroke-width="16"/><path d="M980 -20 C940 220 1010 420 930 620 S880 900 920 1020 S960 1600 900 2020" stroke="#e2702a" stroke-width="9"/></g>
-<g fill="#e9a6a0" stroke="#1a1f16" stroke-width="2">${built}</g>
+<g fill="none" stroke="#9aa88e" stroke-width="1.6" stroke-linecap="round">${hedges}</g>
+<g fill="#b4bfa8">${trees}</g>
+<path d="M-20 820 C220 760 380 880 640 830 S1040 700 1260 770 S1520 860 1640 820" fill="none" stroke="#a9bfd3" stroke-width="10" stroke-linecap="round"/>
+<g fill="none" stroke-linecap="round"><path d="M980 -20 C940 220 1010 420 930 620 S880 900 920 1020 S960 1600 900 2020" stroke="#f7f7f2" stroke-width="14"/><path d="M980 -20 C940 220 1010 420 930 620 S880 900 920 1020 S960 1600 900 2020" stroke="#e3a27c" stroke-width="7"/></g>
+<g fill="#e8d3c8" stroke="#a58e82" stroke-width="1">${built}</g>
 </svg>`;
 writeFileSync(new URL('../public/carte-bocage.svg', import.meta.url), svg);
 // Fond à plat sous la scène 3D : mêmes parcelles et haies, sans rivière ni route,

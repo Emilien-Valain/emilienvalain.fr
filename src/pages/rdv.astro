@@ -192,46 +192,45 @@ if (valeurs.creneau && !choisiDisponible && !erreurs.creneau && Astro.request.me
 </Base>
 
 <style>
-  .page { background: var(--pre-clair); padding: clamp(3.5rem, 6vw, 5rem) clamp(1.25rem, 3.4vw, 3rem) clamp(4rem, 7vw, 6rem); }
+  .page { background: var(--papier); padding: clamp(3.5rem, 6vw, 5rem) clamp(1.25rem, 3.4vw, 3rem) clamp(4rem, 7vw, 6rem); }
   .cadre { max-width: 64rem; margin: 0 auto; }
-  h1 { margin: 0; font-weight: 850; font-variation-settings: 'wdth' 92; letter-spacing: -.02em; font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.4rem); line-height: .98; text-wrap: balance; }
-  .intro { font-size: 1.25rem; max-width: 50ch; margin: 1rem 0 0; }
+  h1 { margin: 0; font-weight: 720; font-variation-settings: 'wdth' 88; letter-spacing: -.03em; font-size: clamp(2.4rem, 1.4rem + 3vw, 3.75rem); line-height: 1; text-wrap: balance; }
+  .intro { font-size: 1.2rem; color: #353b31; max-width: 50ch; margin: 1rem 0 0; }
   .rdv-form { margin-top: 2.5rem; display: grid; gap: 2rem; }
-  fieldset { margin: 0; padding: 1.4rem; background: var(--papier); border: 2px solid var(--encre); min-width: 0; }
-  legend { font-weight: 850; font-size: 1.3rem; padding: 0 .4rem; }
+  fieldset { margin: 0; padding: 1.5rem; background: var(--blanc); border: 1px solid var(--ligne); min-width: 0; }
+  legend { font-weight: 700; font-size: 1.2rem; padding: 0 .4rem; }
   .jours { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.4rem 2rem; margin-top: .6rem; }
   .jour-nom::first-letter { text-transform: uppercase; }
-  .jour-nom { margin: 0 0 .5rem; font-weight: 750; border-bottom: 1px dashed rgb(26 31 22 / .5); padding-bottom: .3rem; }
+  .jour-nom { margin: 0 0 .5rem; font-weight: 700; border-bottom: 1px solid var(--ligne); padding-bottom: .3rem; }
   .heures { display: flex; flex-wrap: wrap; gap: .4rem; }
   .heure { position: relative; }
   .heure input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-  .heure span { display: block; padding: .5rem .75rem; border: 2px solid var(--encre); background: var(--pre-clair); font-weight: 700; font-variant-numeric: tabular-nums; }
-  .heure:hover span { background: var(--pre); }
-  .heure input:checked + span { background: var(--route); }
+  .heure span { display: block; min-height: 2.75rem; padding: .6rem .8rem; border: 1px solid var(--ligne-forte); background: var(--blanc); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .heure:hover span { background: var(--pre-clair); }
+  .heure input:checked + span { background: var(--encre); border-color: var(--encre); color: var(--papier); }
   .heure input:focus-visible + span { outline: 3px solid var(--eau); outline-offset: 2px; }
   .coordonnees { display: grid; gap: 1.2rem; }
   .ligne { display: grid; gap: .35rem; }
   label, .label { font-weight: 650; }
   small { font-weight: 500; }
   input:not([type='radio']), textarea {
-    font: inherit; padding: .75rem .85rem; border: 2px solid var(--encre); background: #fff; color: var(--encre); border-radius: 0; max-width: 34rem; width: 100%;
+    font: inherit; padding: .75rem .85rem; border: 1px solid var(--ligne-forte); background: #fff; color: var(--encre); border-radius: 0; max-width: 34rem; width: 100%;
   }
   input[aria-invalid='true'] { border-color: #a32a12; box-shadow: inset 0 0 0 1px #a32a12; }
   input::placeholder, textarea::placeholder { color: #5d6157; }
   .choix { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; }
   .choix label { font-weight: 500; display: flex; align-items: center; gap: .45rem; cursor: pointer; }
-  .choix input { accent-color: var(--route); width: 1.2rem; height: 1.2rem; }
-  .valider { justify-self: start; padding: .95rem 1.6rem; border: 2px solid var(--encre); background: var(--route); font: inherit; font-weight: 800; font-size: 1.1rem; cursor: pointer; color: var(--encre); }
-  .valider:hover { background: var(--route-clair); }
+  .choix input { accent-color: var(--encre); width: 1.2rem; height: 1.2rem; }
+  .valider { justify-self: start; min-height: 3.25rem; padding: .9rem 1.6rem; border: 1px solid var(--encre); background: var(--encre); font: inherit; font-weight: 650; font-size: 1.05rem; cursor: pointer; color: var(--papier); }
+  .valider:hover { background: var(--haie); border-color: var(--haie); }
   .note { margin: 0; font-size: .95rem; }
   .erreur { margin: 0; color: #a32a12; font-weight: 600; }
-  .erreur-generale { margin: 0; padding: .8rem 1rem; border: 2px solid #a32a12; background: #fbe6e1; font-weight: 600; }
+  .erreur-generale { margin: 0; padding: .8rem 1rem; border: 1px solid #a32a12; background: #fbe6e1; font-weight: 600; }
   .piege { position: absolute; left: -9999px; }
-  .rappel-bloc { margin-top: clamp(4rem, 7vw, 5.5rem); position: relative; padding-top: 2.6rem; }
-  .rappel-bloc::before { content: ''; position: absolute; left: 0; right: 0; top: -20px; height: 40px; background: url('/haie.svg') repeat-x 0 0 / 200px 40px; }
-  .rappel-bloc h2 { margin: 0; font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem); font-weight: 850; letter-spacing: -.02em; }
+  .rappel-bloc { margin-top: clamp(4rem, 7vw, 5.5rem); position: relative; padding-top: 2.6rem; border-top: 1px solid var(--ligne); }
+  .rappel-bloc h2 { margin: 0; font-size: clamp(1.8rem, 1.3rem + 1.4vw, 2.4rem); font-weight: 720; letter-spacing: -.025em; font-variation-settings: 'wdth' 88; }
   .rappel-form { margin-top: 1.4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1.4rem; align-items: start; max-width: 48rem; }
   .rappel-form .large, .rappel-form .valider, .rappel-form .erreur-generale { grid-column: 1 / -1; }
-  .succes { margin-top: 1rem; padding: 1rem 1.2rem; background: var(--papier); border: 2px solid var(--haie); font-weight: 700; max-width: 40rem; }
+  .succes { margin-top: 1rem; padding: 1rem 1.2rem; background: var(--blanc); border: 1px solid var(--haie); font-weight: 700; max-width: 40rem; }
   @media (max-width: 640px) { .rappel-form { grid-template-columns: 1fr; } fieldset { padding: 1.1rem; } }
 </style>

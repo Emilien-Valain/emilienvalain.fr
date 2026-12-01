@@ -26,11 +26,13 @@ export const offres = [
   },
 ] as const;
 
+// « Aussi, sur devis » : la porte d'entrée pour tout ce qui ne rentre pas dans les trois offres.
 export const aussi = [
-  { nom: 'Automatisations', texte: 'Relances de devis, factures, liens entre vos outils : ce que vous refaites à la main chaque semaine.' },
-  { nom: 'Cloud privé', texte: 'Vos fichiers, photos et films chez vous, sur votre propre serveur, sans abonnement Google ou Dropbox.' },
-  { nom: 'Visibilité locale', texte: 'Fiche Google, référencement local, site plus rapide : être trouvé par les gens du coin.' },
-];
+  { id: 'mesure', nom: 'Outil sur mesure', texte: 'Gestion interne, espace client, suivi de chantier, appli métier : l’outil taillé pour votre façon de travailler.', avant: true },
+  { id: 'auto', nom: 'Automatisations', texte: 'Relances de devis, factures, liens entre vos outils : ce que vous refaites à la main chaque semaine.' },
+  { id: 'cloud', nom: 'Cloud privé', texte: 'Vos fichiers, photos et films chez vous, sur votre propre serveur, sans abonnement Google ou Dropbox.' },
+  { id: 'local', nom: 'Visibilité locale', texte: 'Fiche Google, référencement local, site plus rapide : être trouvé par les gens du coin.' },
+] as const;
 
 export const projets = [
   {
