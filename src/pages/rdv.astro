@@ -5,6 +5,7 @@ import Pied from '../components/Pied.astro';
 import { prochainsCreneaux } from '../lib/creneaux';
 import { db, creneauxPris } from '../lib/db';
 import { envoyer, invitation, admin } from '../lib/email';
+import { gabarit } from '../lib/gabarit-email';
 import { champ, emailValide, telephoneValide, estRobot } from '../lib/formulaire';
 
 export const prerender = false;
@@ -47,9 +48,23 @@ if (Astro.request.method === 'POST') {
         const ics = invitation({ id: rdv.id, debut, titre: 'Appel découverte avec Emilien Valain', description: `Appel de 30 minutes. ${lien ? 'Lien visio : ' + lien : 'Je vous appelle au ' + valeurs.telephone}.`, lieu, email: valeurs.email });
         await Promise.allSettled([
           envoyer({ a: valeurs.email, sujet: `Rendez-vous confirmé : ${quand}`, ics, repondreA: admin(),
-            texte: `Bonjour ${valeurs.nom},\n\nC'est noté pour notre appel de 30 minutes, ${quand}.\n${lien ? `Rejoignez la visio ici : ${lien}` : `Je vous appelle au ${valeurs.telephone}.`}\n\nL'invitation est en pièce jointe pour l'ajouter à votre agenda.\nUn empêchement ? Répondez simplement à cet email.\n\nÀ bientôt,\nEmilien Valain\nemilienvalain.fr` }),
+            texte: `Bonjour ${valeurs.nom},\n\nC'est noté pour notre appel de 30 minutes, ${quand}.\n${lien ? `Rejoignez la visio ici : ${lien}` : `Je vous appelle au ${valeurs.telephone}.`}\n\nL'invitation est en pièce jointe pour l'ajouter à votre agenda.\nUn empêchement ? Répondez simplement à cet email.\n\nÀ bientôt,\nEmilien Valain\nemilienvalain.fr`,
+            html: gabarit({
+              surtitre: 'Rendez-vous confirmé', titre: `C’est noté, ${valeurs.nom}.`,
+              intro: ['Merci pour votre réservation. Voici le récapitulatif de notre appel.'],
+              details: [['Quand', quand], ['Durée', '30 minutes, gratuit'], ['Comment', lien ? 'En visio' : `Je vous appelle au ${valeurs.telephone}`]],
+              bouton: lien ? { texte: 'Rejoindre la visio', lien } : undefined,
+              fin: ['L’invitation est en pièce jointe pour l’ajouter à votre agenda.', 'Un empêchement ? Répondez simplement à cet email.', 'À bientôt,\nEmilien'],
+            }) }),
           envoyer({ a: admin(), sujet: `Nouveau RDV : ${valeurs.nom}, ${quand}`, ics, repondreA: valeurs.email,
-            texte: `${valeurs.nom} <${valeurs.email}>\nTéléphone : ${valeurs.telephone || '—'}\nMode : ${valeurs.mode}${lien ? ' · ' + lien : ''}\n\n${valeurs.message || '(pas de message)'}` }),
+            texte: `${valeurs.nom} <${valeurs.email}>\nTéléphone : ${valeurs.telephone || '—'}\nMode : ${valeurs.mode}${lien ? ' · ' + lien : ''}\n\n${valeurs.message || '(pas de message)'}`,
+            html: gabarit({
+              surtitre: 'Nouveau rendez-vous', titre: `${valeurs.nom}, ${quand}`,
+              details: [['Email', valeurs.email], ['Téléphone', valeurs.telephone], ['Mode', lien ? 'Visio' : 'Téléphone']],
+              citation: valeurs.message || undefined,
+              bouton: lien ? { texte: 'Ouvrir la visio', lien } : { texte: `Appeler ${valeurs.telephone}`, lien: `tel:${valeurs.telephone.replace(/[^\d+]/g, '')}` },
+              fin: ['Répondre à cet email écrit directement au client.'],
+            }) }),
         ]).then((r) => r.forEach((x) => x.status === 'rejected' && console.error('[email]', x.reason)));
         const q = new URLSearchParams({ creneau: valeurs.creneau, mode: valeurs.mode, ...(lien ? { lien } : {}) });
         return Astro.redirect(`/rdv/confirme?${q}`, 303);
@@ -68,7 +83,12 @@ if (Astro.request.method === 'POST') {
       try {
         const sql = await db();
         await sql`insert into rappels (nom, telephone, activite) values (${rappelValeurs.nom}, ${rappelValeurs.telephone}, ${rappelValeurs.activite || null})`;
-        await envoyer({ a: admin(), sujet: `À rappeler sous 24 h : ${rappelValeurs.nom}`, texte: `${rappelValeurs.nom}\n${rappelValeurs.telephone}\n\n${rappelValeurs.activite || '(activité non précisée)'}` })
+        await envoyer({ a: admin(), sujet: `À rappeler sous 24 h : ${rappelValeurs.nom}`, texte: `${rappelValeurs.nom}\n${rappelValeurs.telephone}\n\n${rappelValeurs.activite || '(activité non précisée)'}`,
+          html: gabarit({
+            surtitre: 'Rappel sous 24 h', titre: `Rappeler ${rappelValeurs.nom}`,
+            details: [['Téléphone', rappelValeurs.telephone], ['Activité', rappelValeurs.activite || 'Non précisée']],
+            bouton: { texte: `Appeler ${rappelValeurs.telephone}`, lien: `tel:${rappelValeurs.telephone.replace(/[^\d+]/g, '')}` },
+          }) })
           .catch((e) => console.error('[email]', e));
         return Astro.redirect('/rdv?rappel=ok#rappel', 303);
       } catch (e) {

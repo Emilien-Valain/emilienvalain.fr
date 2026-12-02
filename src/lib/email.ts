@@ -10,14 +10,14 @@ const transport = env('SMTP_HOST')
     })
   : null;
 
-type Mail = { a: string; sujet: string; texte: string; ics?: string; repondreA?: string };
+type Mail = { a: string; sujet: string; texte: string; html?: string; ics?: string; repondreA?: string };
 
 /** Envoie un email, ou l'écrit dans la console quand aucun SMTP n'est configuré (développement). */
-export async function envoyer({ a, sujet, texte, ics, repondreA }: Mail) {
+export async function envoyer({ a, sujet, texte, html, ics, repondreA }: Mail) {
   const from = env('EMAIL_FROM') ?? 'Emilien Valain <contact@emilienvalain.fr>';
   if (!transport) { console.info(`[email] à ${a} · ${sujet}\n${texte}${ics ? '\n[pièce jointe rendez-vous.ics]' : ''}`); return; }
   await transport.sendMail({
-    from, to: a, subject: sujet, text: texte, replyTo: repondreA,
+    from, to: a, subject: sujet, text: texte, html, replyTo: repondreA,
     icalEvent: ics ? { method: 'REQUEST', filename: 'rendez-vous.ics', content: ics } : undefined,
   });
 }
