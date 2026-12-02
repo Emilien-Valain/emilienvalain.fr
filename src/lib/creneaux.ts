@@ -19,7 +19,7 @@ function decalageParis(d: Date) {
 export function prochainsCreneaux(n: number, maintenant = new Date(), pris: Set<string> = new Set(), unParJour = false): Creneau[] {
   const out: Creneau[] = [];
   const limite = maintenant.getTime() + 24 * 3600 * 1000;
-  for (let j = 0; j < 21 && out.length < n; j++) {
+  for (let j = 0; j < 14 && out.length < n; j++) {
     const jour = new Date(maintenant.getTime() + j * 86400000);
     const [a, m, d] = jour.toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }).split('-').map(Number);
     const dow = new Date(Date.UTC(a, m - 1, d)).getUTCDay();

@@ -90,6 +90,17 @@ for (const c of creneaux) {
   jours.get(j)!.push(c);
 }
 const choisiDisponible = creneaux.some((c) => c.iso === valeurs.creneau);
+const fmtJourCourt = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short' });
+const fmtNumero = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric' });
+const listeJours = [...jours].map(([nom, liste], i) => ({
+  i, nom, liste,
+  court: fmtJourCourt.format(liste[0].debut).replace('.', ''),
+  numero: fmtNumero.format(liste[0].debut),
+  choisi: choisiDisponible ? liste.some((c) => c.iso === valeurs.creneau) : i === 0,
+}));
+// Rappel du créneau coché au-dessus du bouton, sans JS : une règle :has() par créneau.
+const reglesRecap = creneaux.map((_, k) => `.rdv-form:has(#c-${k}:checked) #r-${k}{display:inline}`).join('')
+  + '.rdv-form:has(input[name=creneau]:checked) .recap-vide{display:none}';
 if (valeurs.creneau && !choisiDisponible && !erreurs.creneau && Astro.request.method === 'GET') erreurs.creneau = 'Ce créneau n’est plus disponible. Choisissez-en un autre.';
 ---
 <Base title="Prendre rendez-vous · Emilien Valain" description="Réservez un appel découverte gratuit de 30 minutes, par téléphone ou en visio. Ou laissez votre numéro : rappel sous 24 h.">
@@ -108,19 +119,29 @@ if (valeurs.creneau && !choisiDisponible && !erreurs.creneau && Astro.request.me
           <legend>1. Le créneau</legend>
           {erreurs.creneau && <p class="erreur" id="err-creneau" role="alert">{erreurs.creneau}</p>}
           {jours.size === 0 && <p>Aucun créneau libre pour l’instant. Laissez votre numéro plus bas, je vous rappelle sous 24 h.</p>}
-          <div class="jours">
-            {[...jours].map(([jour, liste]) => (
-              <div class="jour-bloc">
-                <p class="jour-nom">{jour}</p>
-                <div class="heures">
-                  {liste.map((c) => (
-                    <label class="heure">
-                      <input type="radio" name="creneau" value={c.iso} checked={c.iso === valeurs.creneau} required />
-                      <span>{fmtHeure.format(c.debut)}</span>
-                    </label>
-                  ))}
+          <div class="calendrier">
+            {listeJours.map((j) => (
+              <Fragment>
+                <input type="radio" class="jour-radio" name="jour" id={`jour-${j.i}`} value={j.i} checked={j.choisi} />
+                <label for={`jour-${j.i}`} class="jour-pastille" aria-label={j.nom}>
+                  <span>{j.court}</span>
+                  <strong>{j.numero}</strong>
+                </label>
+                <div class="jour-panneau" role="group" aria-labelledby={`nom-${j.i}`}>
+                  <p class="jour-nom" id={`nom-${j.i}`}>{j.nom}</p>
+                  <div class="heures">
+                    {j.liste.map((c) => {
+                      const k = creneaux.indexOf(c);
+                      return (
+                        <label class="heure">
+                          <input type="radio" id={`c-${k}`} name="creneau" value={c.iso} checked={c.iso === valeurs.creneau} required />
+                          <span>{fmtHeure.format(c.debut)}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              </Fragment>
             ))}
           </div>
         </fieldset>
@@ -153,6 +174,11 @@ if (valeurs.creneau && !choisiDisponible && !erreurs.creneau && Astro.request.me
             <label for="message">Votre activité, votre projet <small>(facultatif)</small></label>
             <textarea id="message" name="message" rows="4" placeholder="Ex. : 2 gîtes à Mortagne, je passe tout par Booking.">{valeurs.message}</textarea>
           </div>
+          <p class="recap" aria-live="polite">
+            <span class="recap-vide">Choisissez un créneau ci-dessus.</span>
+            {creneaux.map((c, k) => <span id={`r-${k}`} class="recap-choix">Votre créneau : <strong>{fmtLong.format(c.debut).replace(':', ' h ')}</strong></span>)}
+          </p>
+          <style is:inline set:html={reglesRecap}></style>
           <button type="submit" class="valider">Réserver l’appel</button>
           <p class="note">Vos coordonnées servent uniquement à organiser cet appel. <a href="/confidentialite">Confidentialité</a></p>
         </fieldset>
@@ -199,9 +225,22 @@ if (valeurs.creneau && !choisiDisponible && !erreurs.creneau && Astro.request.me
   .rdv-form { margin-top: 2.5rem; display: grid; gap: 2rem; }
   fieldset { margin: 0; padding: 1.5rem; background: var(--blanc); border: 1px solid var(--ligne); min-width: 0; }
   legend { font-weight: 700; font-size: 1.2rem; padding: 0 .4rem; }
-  .jours { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.4rem 2rem; margin-top: .6rem; }
+  /* Pastilles de jours puis, en dessous, le panneau du jour coché (order: 1 le renvoie en fin de flex). */
+  .calendrier { position: relative; display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+  .jour-radio { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .jour-pastille { display: grid; justify-items: center; min-width: 3.6rem; padding: .45rem .6rem; border: 1px solid var(--ligne-forte); background: var(--blanc); cursor: pointer; line-height: 1.15; }
+  .jour-pastille span { font-size: .85rem; font-weight: 600; }
+  .jour-pastille span::first-letter { text-transform: uppercase; }
+  .jour-pastille strong { font-size: 1.3rem; font-weight: 720; font-variant-numeric: tabular-nums; }
+  .jour-pastille:hover { background: var(--pre-clair); }
+  .jour-radio:checked + .jour-pastille { background: var(--encre); border-color: var(--encre); color: var(--papier); }
+  .jour-radio:focus-visible + .jour-pastille { outline: 3px solid var(--eau); outline-offset: 2px; }
+  .jour-panneau { display: none; order: 1; flex-basis: 100%; margin-top: 1rem; }
+  .jour-radio:checked + .jour-pastille + .jour-panneau { display: block; }
   .jour-nom::first-letter { text-transform: uppercase; }
   .jour-nom { margin: 0 0 .5rem; font-weight: 700; border-bottom: 1px solid var(--ligne); padding-bottom: .3rem; }
+  .recap { margin: 0; padding: .8rem 1rem; background: var(--papier); border-left: 3px solid var(--encre); }
+  .recap-choix { display: none; }
   .heures { display: flex; flex-wrap: wrap; gap: .4rem; }
   .heure { position: relative; }
   .heure input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
