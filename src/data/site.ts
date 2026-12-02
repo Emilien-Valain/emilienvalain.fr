@@ -8,13 +8,13 @@ export const contact = {
 export const offres = [
   {
     id: 'vitrine', code: 'ZK 0101', teinte: 't-pre', nom: 'Site vitrine', prix: '600 €', delai: '2 à 3 semaines',
-    pour: 'Être trouvé et contacté : artisan, commerce, gîte qui débute.',
+    pour: 'Être trouvé et contacté : artisan, commerce, association.',
     inclus: ['1 à 3 pages, design fait pour vous (pas un thème acheté)', 'Parfait sur téléphone', 'Référencement local de base', 'Formulaire de contact', 'Vos textes, que je mets en forme'],
     argument: 'Le prix est fixé avant de commencer. Il ne bouge pas en cours de route.',
   },
   {
     id: 'reservation', code: 'ZK 0102', teinte: 't-bati', nom: 'Réservation ou prise de RDV', prix: '1 500 €', delai: '4 à 6 semaines',
-    pour: 'Gîte, chambre d’hôtes, salon, praticien : vos clients réservent seuls, 24 h/24.',
+    pour: 'Salon, praticien, location de matériel, cours : vos clients réservent seuls, 24 h/24.',
     inclus: ['Calendrier de disponibilités en temps réel', 'Paiement en ligne par carte', 'Emails de confirmation automatiques', 'Un espace pour gérer vos réservations', 'Sur votre propre nom de domaine'],
     argument: 'Un logiciel en abonnement coûte 24 à 59 € par mois : 860 à 2 100 € sur 3 ans, sans jamais vous appartenir.',
   },

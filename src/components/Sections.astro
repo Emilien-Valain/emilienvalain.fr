@@ -43,6 +43,8 @@ const fleche = '<path d="M5 12h14M13 6l6 6-6 6"/>';
     <div class="maintenance">
       <p><strong>Maintenance et hébergement : 30 € par mois</strong> <span>(50 € pour une boutique). Mises à jour, sauvegardes, petites corrections. Les 30 jours qui suivent la mise en ligne sont offerts.</span></p>
     </div>
+    <p class="hebergeurs">Vous louez un gîte ou des chambres d’hôtes&nbsp;? <a href="https://directloc.app">C’est DirectLoc, ma plateforme faite pour vous
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={fleche}></svg></a></p>
     <div class="aussi">
       <div class="aussi-tete">
         <div>
@@ -138,7 +140,7 @@ const fleche = '<path d="M5 12h14M13 6l6 6-6 6"/>';
     <div class="portrait" aria-hidden="true"><span>EV</span></div>
     <div>
       <h2 id="moi-titre" class="titre-section">Qui je suis</h2>
-      <p class="intro">Je m’appelle Emilien Valain, développeur indépendant aux Herbiers depuis 2021.</p>
+      <p class="intro">Je m’appelle Emilien Valain, développeur indépendant aux Herbiers depuis 2025.</p>
       <p>J’ai créé DirectLoc, ma propre plateforme de réservation pour les hébergeurs, et je construis des outils pour des gens qui ont autre chose à faire que de l’informatique&nbsp;: des hébergeurs, des artisans, des commerçants, des fabricants.</p>
       <p>Avec moi, vous avez un seul interlocuteur, du premier appel à la maintenance. Je réponds le soir et le samedi, et je vous rappelle sous 24&nbsp;h.</p>
     </div>
@@ -219,6 +221,9 @@ const fleche = '<path d="M5 12h14M13 6l6 6-6 6"/>';
   .maintenance p { margin: 0; font-size: 1rem; }
   .maintenance strong { font-weight: 700; }
   .maintenance span { color: var(--encre-2); }
+  .hebergeurs { margin: 1rem 0 0; padding: 1.3rem 1.6rem; border: 1px solid var(--encre); background: var(--blanc); font-weight: 650; }
+  .hebergeurs a { display: inline-flex; align-items: center; gap: .4rem; color: var(--encre); text-underline-offset: .2em; }
+  .hebergeurs a:hover { color: var(--haie); }
 
   /* Aussi, sur devis : la porte d'entrée pour tout le reste. */
   .aussi { margin-top: 4.5rem; padding: clamp(1.5rem, 3vw, 2.5rem); background: var(--sauge); border: 1px solid var(--ligne); }
