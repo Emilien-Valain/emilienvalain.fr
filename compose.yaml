@@ -20,8 +20,8 @@ services:
     build:
       context: .
       args:
-        PUBLIC_POSTHOG_KEY: ${PUBLIC_POSTHOG_KEY:-}
-        PUBLIC_POSTHOG_HOST: ${PUBLIC_POSTHOG_HOST:-https://eu.i.posthog.com}
+        PUBLIC_UMAMI_ID: ${PUBLIC_UMAMI_ID:-}
+        PUBLIC_UMAMI_HOST: ${PUBLIC_UMAMI_HOST:-https://stats.emilienvalain.fr}
     restart: unless-stopped
     depends_on:
       db: { condition: service_healthy }

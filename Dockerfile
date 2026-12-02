@@ -3,9 +3,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# Clé publique PostHog, intégrée au code client au moment du build (facultative).
-ARG PUBLIC_POSTHOG_KEY=""
-ARG PUBLIC_POSTHOG_HOST="https://eu.i.posthog.com"
+# Identifiant du site Umami, intégré au code client au moment du build (facultatif).
+ARG PUBLIC_UMAMI_ID=""
+ARG PUBLIC_UMAMI_HOST="https://stats.emilienvalain.fr"
 RUN npm run build && npm prune --omit=dev
 
 FROM node:24-alpine

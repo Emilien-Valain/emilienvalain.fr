@@ -1,5 +1,5 @@
 # Production sur Coolify (VPS OVH). Variables à définir dans Coolify :
-# POSTGRES_PASSWORD, PUBLIC_POSTHOG_KEY, et plus tard SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS.
+# POSTGRES_PASSWORD, PUBLIC_UMAMI_ID, et plus tard SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS.
 # Domaine : à poser sur le service `site`, port 4321 (Traefik géré par Coolify).
 services:
   db:
@@ -20,8 +20,8 @@ services:
     build:
       context: .
       args:
-        PUBLIC_POSTHOG_KEY: ${PUBLIC_POSTHOG_KEY:-}
-        PUBLIC_POSTHOG_HOST: ${PUBLIC_POSTHOG_HOST:-https://eu.i.posthog.com}
+        PUBLIC_UMAMI_ID: ${PUBLIC_UMAMI_ID:-}
+        PUBLIC_UMAMI_HOST: ${PUBLIC_UMAMI_HOST:-https://stats.emilienvalain.fr}
     restart: unless-stopped
     depends_on:
       db: { condition: service_healthy }
