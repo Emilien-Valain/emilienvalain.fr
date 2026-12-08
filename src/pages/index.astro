@@ -60,6 +60,7 @@ const tarifs = [
       <!-- La carte 3D couvre tout le hero ; la cellule .scene ne sert qu'à cadrer les parcelles. -->
       <div class="monde"><ParcellesScene client:only="react" /></div>
       <div class="scene">
+        <p class="glisser" aria-hidden="true">← Glissez pour tourner →</p>
         <noscript>
           <img src="/projets/directloc.webp" alt="Capture du site DirectLoc" width="1440" height="900" />
         </noscript>
@@ -183,6 +184,16 @@ const tarifs = [
 
   .barre-mobile { display: none; }
 
+  /* Indice de geste, au doigt seulement ; s'efface dès que la carte a tourné. */
+  .glisser { display: none; }
+  @media (hover: none) {
+    .glisser { display: block; position: absolute; left: 50%; bottom: .5rem; translate: -50% 0; margin: 0; white-space: nowrap;
+      font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--encre-2);
+      background: rgb(247 247 242 / .85); padding: .35rem .7rem; transition: opacity .4s;
+      animation: pose .7s 2.2s cubic-bezier(.16, 1, .3, 1) both; }
+    .scene:global(.vu) .glisser { opacity: 0; }
+  }
+
   @media (max-width: 900px) {
     .echelle, .nom-sous { display: none; }
     nav { gap: .2rem; padding: .25rem; background: rgb(247 247 242 / .92); }
@@ -193,7 +204,7 @@ const tarifs = [
     .hero::before { display: none; }
     .hero-texte::before { content: ''; position: absolute; z-index: -1; inset: -7rem -1.25rem -2rem; pointer-events: none;
       background: linear-gradient(180deg, rgb(247 247 242 / .95) 78%, rgb(247 247 242 / 0)); }
-    .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 20rem auto; padding-bottom: 6rem; padding-top: 6.5rem; }
+    .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 26rem auto; padding-bottom: 6rem; padding-top: 6.5rem; }
     .scene { grid-column: 1; grid-row: 2; margin: 0 -1.25rem; min-height: 0; }
     .legende { grid-column: 1; grid-row: 3; flex-direction: column; align-items: stretch; gap: .5rem; }
     .tarifs { flex-direction: column; gap: 0; }

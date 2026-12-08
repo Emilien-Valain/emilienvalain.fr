@@ -131,7 +131,8 @@ function Parcelle({ p, actif, setActif }: { p: Projet; actif: boolean; setActif:
     const cible = actif ? 0.22 : 0;
     groupe.current.position.y += (cible - groupe.current.position.y) * Math.min(1, dt * 8);
   });
-  const ouvrir = (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); window.location.href = `/projets/${p.slug}`; };
+  const ouvrir = (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); if (e.delta > 8) return; // un glisser n'est pas un clic
+    window.location.href = `/projets/${p.slug}`; };
   return (
     <group position={p.pos} rotation={[0, p.rot, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0.2]} scale={0.88}>
@@ -170,8 +171,15 @@ function Parcelle({ p, actif, setActif }: { p: Projet; actif: boolean; setActif:
   );
 }
 
+/** Orbite partagée entre les gestes (DOM) et la caméra (boucle de rendu). Angles en radians. */
+type Orbite = { yaw: number; elev: number; v: number; prise: boolean; lache: number };
+const CIBLE = new THREE.Vector3(0.2, 0.1, 1.2);
+const CIBLE_TEL = new THREE.Vector3(0.2, 0.5, -0.4); // au doigt, la vue est plus rasante : on vise le cœur des parcelles
+const ELEV = 0.856, YAW = -0.023; // vue oblique de départ (≈ 49° au-dessus de l'horizon)
+const borne = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+
 /** Cadrage : le canvas couvre tout le hero, mais la scène est cadrée sur la cellule `.scene` de la grille. */
-function Camera({ calme, cellule }: { calme: boolean; cellule: () => DOMRect | null }) {
+function Camera({ calme, cellule, orbite, tactile }: { calme: boolean; cellule: () => DOMRect | null; orbite: React.RefObject<Orbite>; tactile: boolean }) {
   const { camera, pointer, size } = useThree();
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
@@ -184,13 +192,38 @@ function Camera({ calme, cellule }: { calme: boolean; cellule: () => DOMRect | n
     cam.updateProjectionMatrix();
   }, [camera, size, cellule]);
   const t0 = useRef(performance.now());
-  useFrame(() => {
+  const vue = useRef({ yaw: YAW, elev: 1.5 });
+  useFrame((state, dt) => {
+    const o = orbite.current!, now = performance.now();
+    dt = Math.min(dt, 0.05);
+    // Inertie après un lancer, puis retour lent au cadrage d'origine.
+    if (!o.prise) {
+      o.yaw += o.v * dt; o.v *= Math.pow(0.03, dt);
+      if (now - o.lache > 3000) { o.yaw *= Math.pow(0.45, dt); o.elev *= Math.pow(0.45, dt); }
+    }
+    o.yaw = borne(o.yaw, -1.2, 1.2);
+    let yaw = YAW + o.yaw, elev = ELEV + o.elev;
+    if (tactile) {
+      // Téléphone : le défilement fait descendre la caméra vers l'horizon et pivoter la carte.
+      const c = document.querySelector('.scene')?.getBoundingClientRect(), vh = window.innerHeight;
+      const p = c ? borne((vh - (c.top + c.height / 2)) / (vh * 0.55), 0, 1) : 1, q = p * p * (3 - 2 * p);
+      elev = 1.15 - q * 0.6 + o.elev;
+      if (!calme) {
+        yaw += (1 - q) * 0.55;
+        // Au repos, une lente respiration latérale fait sentir le relief.
+        const repos = o.prise ? 0 : borne((now - o.lache - 1500) / 1500, 0, 1);
+        yaw += Math.sin(state.clock.elapsedTime * 0.45) * 0.14 * repos;
+      }
+    } else if (!calme) { yaw += pointer.x * 0.035; elev += pointer.y * 0.02; }
+    elev = borne(elev, 0.32, 1.45);
     // Dépliage : la caméra descend du survol zénithal vers la vue oblique, une seule fois.
-    const k = calme ? 1 : Math.min(1, (performance.now() - t0.current) / 1600);
-    const e = 1 - Math.pow(1 - k, 4);
-    const px = calme ? 0 : pointer.x * 0.45, py = calme ? 0 : pointer.y * 0.25;
-    camera.position.set(px, 14 - e * 4 + py, 0.5 + e * 9.3);
-    camera.lookAt(0.2, 0.1, 1.2);
+    const k = calme ? 1 : Math.min(1, (now - t0.current) / 1600), e = 1 - Math.pow(1 - k, 4);
+    const v = vue.current;
+    if (k < 1) { v.yaw = yaw; v.elev = 1.5 + (elev - 1.5) * e; }
+    else { const a = Math.min(1, dt * 7); v.yaw += (yaw - v.yaw) * a; v.elev += (elev - v.elev) * a; }
+    const r = tactile ? 11.5 : 13.1, C = tactile ? CIBLE_TEL : CIBLE;
+    camera.position.set(C.x + r * Math.cos(v.elev) * Math.sin(v.yaw), C.y + r * Math.sin(v.elev), C.z + r * Math.cos(v.elev) * Math.cos(v.yaw));
+    camera.lookAt(C);
   });
   return null;
 }
@@ -213,14 +246,37 @@ export default function ParcellesScene() {
     return new DOMRect(b.left - a.left, b.top - a.top, b.width, b.height);
   }, []);
   const calme = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Sans souris (téléphone), la scène est figée une fois la caméra posée : on ne redessine plus que sur demande.
-  const survol = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
-  const [posee, setPosee] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setPosee(true), 2200); return () => clearTimeout(t); }, []);
+  const tactile = typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches;
+
+  // Glisser pour tourner autour des parcelles. Au doigt, seul l'axe horizontal est pris : le vertical reste au défilement.
+  const orbite = useRef<Orbite>({ yaw: 0, elev: 0, v: 0, prise: false, lache: 0 });
+  useEffect(() => {
+    const el = cadre.current; if (!el) return;
+    let x = 0, y = 0, t = 0;
+    const bouge = (e: PointerEvent) => {
+      const o = orbite.current, dt = Math.max(1, e.timeStamp - t) / 1000, dx = e.clientX - x;
+      o.yaw -= dx * 0.006; o.v = (-dx * 0.006) / dt;
+      if (e.pointerType === 'mouse') o.elev = borne(o.elev + (e.clientY - y) * 0.004, -0.5, 0.6);
+      x = e.clientX; y = e.clientY; t = e.timeStamp;
+      if (Math.abs(o.yaw) > 0.15) document.querySelector('.scene')?.classList.add('vu');
+    };
+    const fin = () => {
+      const o = orbite.current; o.prise = false; o.lache = performance.now();
+      window.removeEventListener('pointermove', bouge); window.removeEventListener('pointerup', fin); window.removeEventListener('pointercancel', fin);
+    };
+    const debut = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      const o = orbite.current; o.prise = true; o.v = 0; x = e.clientX; y = e.clientY; t = e.timeStamp;
+      window.addEventListener('pointermove', bouge); window.addEventListener('pointerup', fin); window.addEventListener('pointercancel', fin);
+    };
+    el.addEventListener('pointerdown', debut);
+    return () => { el.removeEventListener('pointerdown', debut); fin(); };
+  }, []);
+
   return (
-    <div ref={cadre} style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
-    <Canvas shadows dpr={survol ? [1, 2] : [1, 1.5]} camera={{ fov: 32, position: [0, 6, 6] }} gl={{ alpha: true, antialias: true }}
-      frameloop={calme ? 'demand' : !visible ? 'never' : survol || !posee ? 'always' : 'demand'}>
+    <div ref={cadre} style={{ position: 'absolute', inset: 0, touchAction: 'pan-y' }} aria-hidden="true">
+    <Canvas shadows dpr={tactile ? [1, 1.5] : [1, 2]} camera={{ fov: 32, position: [0, 14, 0.5] }} gl={{ alpha: true, antialias: true }}
+      style={{ touchAction: 'pan-y' }} frameloop={visible ? 'always' : 'never'}>
       <fog attach="fog" args={[PRE, 17, 32]} />
       <ambientLight intensity={1.6} />
       <directionalLight position={[-4, 8, 5]} intensity={2.2} castShadow shadow-mapSize={[2048, 2048]}
@@ -233,7 +289,7 @@ export default function ParcellesScene() {
       <Suspense fallback={null}>
         {PROJETS.map((p) => <Parcelle key={p.slug} p={p} actif={actif === p.slug} setActif={setActif} />)}
       </Suspense>
-      <Camera calme={calme} cellule={cellule} />
+      <Camera calme={calme} cellule={cellule} orbite={orbite} tactile={tactile} />
     </Canvas>
     </div>
   );
